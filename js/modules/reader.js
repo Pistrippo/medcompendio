@@ -1,11 +1,15 @@
 /**
  * Modulo di lettura ordinata e ricerca per Compendio e Farmaci.
+ * Menù a tendina a 3 livelli:
+ * 1) Macroaree (Titolo 1)
+ * 2) Argomenti / Patologie / Classi (Titolo 2)
+ * 3) Capitoli interni (Titolo 3), con eventuali sottocapitoli (Titolo 4) raggruppati al loro interno
  */
 import { filterDocumentSections } from '../core/search.js';
 
 const viewState = {
-  compendio: { query: '', areaId: 'all', riskFilter: '', openAreas: {} },
-  farmaci: { query: '', areaId: 'all', riskFilter: '', openAreas: {} }
+  compendio: { query: '', areaId: 'all', riskFilter: '', openAreas: {}, openTopics: {}, openSubs: {} },
+  farmaci: { query: '', areaId: 'all', riskFilter: '', openAreas: {}, openTopics: {}, openSubs: {} }
 };
 
 function escapeHtml(str = '') {
@@ -70,6 +74,28 @@ function renderBlocks(blocks = [], query = '') {
   return html;
 }
 
+/**
+ * Raggruppa gli elementi di livello 4 (es. 1.1, 1.2) dentro il precedente capitolo di livello 3 (es. 1.).
+ */
+function groupSubsections(subs = []) {
+  const groups = [];
+  let current = null;
+
+  for (const sub of subs) {
+    const level = sub.level || 3;
+    if (level <= 3) {
+      current = { ...sub, level4Children: [] };
+      groups.push(current);
+    } else if (current) {
+      current.level4Children.push(sub);
+    } else {
+      groups.push({ ...sub, level4Children: [] });
+    }
+  }
+
+  return groups;
+}
+
 export function renderReader(container, docKey, doc, ctx) {
   const st = viewState[docKey];
   const areas = doc.sections || [];
@@ -101,6 +127,8 @@ export function renderReader(container, docKey, doc, ctx) {
        </div>`
     : '';
 
+  const hasActiveFilter = Boolean(st.query || st.riskFilter);
+
   const sectionsHtml =
     filtered.length === 0
       ? '<div class="empty-state">Nessun risultato trovato per i filtri selezionati.</div>'
@@ -109,37 +137,89 @@ export function renderReader(container, docKey, doc, ctx) {
             const isOpen =
               st.openAreas[area.id] !== undefined
                 ? st.openAreas[area.id]
-                : Boolean(st.query || st.riskFilter || idx === 0);
+                : Boolean(hasActiveFilter || idx === 0);
 
             const childrenHtml = (area.children || [])
               .map((topic) => {
-                const subsHtml = (topic.children || [])
-                  .map(
-                    (sub) => `
-                    <div>
-                      <h4 class="sub-title level-${sub.level || 3}">${formatRichText(sub.title, st.query)}</h4>
-                      ${renderBlocks(sub.blocks, st.query)}
-                    </div>`
-                  )
+                const isTopicOpen =
+                  st.openTopics[topic.id] !== undefined
+                    ? st.openTopics[topic.id]
+                    : hasActiveFilter;
+
+                const groupedSubs = groupSubsections(topic.children || []);
+                const subCount = groupedSubs.length;
+                const subMeta =
+                  subCount > 0
+                    ? `<div class="topic-meta">${subCount} ${subCount === 1 ? 'sezione' : 'sezioni'}</div>`
+                    : '';
+
+                const subsHtml = groupedSubs
+                  .map((sub) => {
+                    const isSubOpen =
+                      st.openSubs[sub.id] !== undefined
+                        ? st.openSubs[sub.id]
+                        : hasActiveFilter;
+
+                    const l4Count = sub.level4Children.length;
+                    const l4Meta =
+                      l4Count > 0
+                        ? `<div class="sub-meta">${l4Count} ${l4Count === 1 ? 'sottosezione' : 'sottosezioni'}</div>`
+                        : '';
+
+                    const level4Html = sub.level4Children
+                      .map(
+                        (l4) => `
+                        <div class="sub-level4-block">
+                          <h5 class="sub-title level-4">${formatRichText(l4.title, st.query)}</h5>
+                          ${renderBlocks(l4.blocks, st.query)}
+                        </div>`
+                      )
+                      .join('');
+
+                    return `
+                      <div class="sub-card">
+                        <button class="sub-header" data-toggle-sub="${escapeHtml(sub.id)}">
+                          <div>
+                            <h4 class="sub-card-title">${formatRichText(sub.title, st.query)}</h4>
+                            ${l4Meta}
+                          </div>
+                          <span class="toggle-arrow">${isSubOpen ? '▲' : '▼'}</span>
+                        </button>
+                        <div class="sub-body ${isSubOpen ? '' : 'hidden'}">
+                          ${renderBlocks(sub.blocks, st.query)}
+                          ${level4Html}
+                        </div>
+                      </div>`;
+                  })
                   .join('');
 
                 return `
-                  <article class="topic-box">
-                    <h3 class="topic-title">${formatRichText(topic.title, st.query)}</h3>
-                    ${renderBlocks(topic.blocks, st.query)}
-                    ${subsHtml}
+                  <article class="topic-card">
+                    <button class="topic-header" data-toggle-topic="${escapeHtml(topic.id)}">
+                      <div>
+                        <h3 class="topic-title">${formatRichText(topic.title, st.query)}</h3>
+                        ${subMeta}
+                      </div>
+                      <span class="toggle-arrow">${isTopicOpen ? '▲' : '▼'}</span>
+                    </button>
+                    <div class="topic-body ${isTopicOpen ? '' : 'hidden'}">
+                      ${renderBlocks(topic.blocks, st.query)}
+                      ${subsHtml}
+                    </div>
                   </article>`;
               })
               .join('');
+
+            const topicCount = (area.children || []).length;
 
             return `
               <section class="section-card">
                 <button class="section-header" data-toggle-area="${escapeHtml(area.id)}">
                   <div>
                     <h2>${formatRichText(area.title, st.query)}</h2>
-                    <div class="section-meta">${(area.children || []).length} argomenti</div>
+                    <div class="section-meta">${topicCount} ${topicCount === 1 ? 'argomento' : 'argomenti'}</div>
                   </div>
-                  <span>${isOpen ? '▲' : '▼'}</span>
+                  <span class="toggle-arrow">${isOpen ? '▲' : '▼'}</span>
                 </button>
                 <div class="section-body ${isOpen ? '' : 'hidden'}">
                   ${renderBlocks(area.blocks, st.query)}
@@ -203,7 +283,30 @@ export function renderReader(container, docKey, doc, ctx) {
       const body = btn.nextElementSibling;
       const nowHidden = body.classList.toggle('hidden');
       st.openAreas[id] = !nowHidden;
-      btn.querySelector('span').textContent = nowHidden ? '▼' : '▲';
+      const arrow = btn.querySelector('.toggle-arrow');
+      if (arrow) arrow.textContent = nowHidden ? '▼' : '▲';
+    });
+  });
+
+  container.querySelectorAll('[data-toggle-topic]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.toggleTopic;
+      const body = btn.nextElementSibling;
+      const nowHidden = body.classList.toggle('hidden');
+      st.openTopics[id] = !nowHidden;
+      const arrow = btn.querySelector('.toggle-arrow');
+      if (arrow) arrow.textContent = nowHidden ? '▼' : '▲';
+    });
+  });
+
+  container.querySelectorAll('[data-toggle-sub]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.toggleSub;
+      const body = btn.nextElementSibling;
+      const nowHidden = body.classList.toggle('hidden');
+      st.openSubs[id] = !nowHidden;
+      const arrow = btn.querySelector('.toggle-arrow');
+      if (arrow) arrow.textContent = nowHidden ? '▼' : '▲';
     });
   });
 
