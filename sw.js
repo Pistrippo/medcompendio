@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medcompendio-shell-v1';
+const CACHE_NAME = 'medcompendio-shell-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -39,21 +39,19 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  // Non intercettare chiamate esterne verso Google Apps Script
   if (req.method !== 'GET' || !req.url.startsWith(self.location.origin)) {
     return;
   }
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((response) => {
+    fetch(req)
+      .then((response) => {
         if (response && response.status === 200) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         }
         return response;
-      });
-    })
+      })
+      .catch(() => caches.match(req))
   );
 });
