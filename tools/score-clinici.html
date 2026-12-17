@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Score Clinici — Compendio &amp; Farmaci</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS (Adattivo tema chiaro / scuro di sistema, palette clinica)
+       ========================================================================= */
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-soft: #334155;
+      --text-muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --primary-soft-text: #115e59;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --ok-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --orange-bg: #fff7ed;
+      --orange-border: #fdba74;
+      --orange-text: #9a3412;
+      --crit-bg: #fef2f2;
+      --crit-border: #fca5a5;
+      --crit-text: #991b1b;
+      --info-bg: #eff6ff;
+      --info-border: #93c5fd;
+      --info-text: #1e40af;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --font: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #020617;
+        --surface: #0f172a;
+        --surface-alt: #0b1220;
+        --border: #1e293b;
+        --border-strong: #334155;
+        --text: #f8fafc;
+        --text-soft: #cbd5e1;
+        --text-muted: #94a3b8;
+        --primary: #14b8a6;
+        --primary-hover: #2dd4bf;
+        --primary-soft: rgba(20, 184, 166, 0.16);
+        --primary-soft-text: #5eead4;
+        --ok-bg: rgba(16, 185, 129, 0.14);
+        --ok-border: rgba(52, 211, 153, 0.45);
+        --ok-text: #6ee7b7;
+        --warn-bg: rgba(245, 158, 11, 0.14);
+        --warn-border: rgba(251, 191, 36, 0.45);
+        --warn-text: #fcd34d;
+        --orange-bg: rgba(249, 115, 22, 0.14);
+        --orange-border: rgba(251, 146, 60, 0.45);
+        --orange-text: #fdba74;
+        --crit-bg: rgba(239, 68, 68, 0.14);
+        --crit-border: rgba(248, 113, 113, 0.45);
+        --crit-text: #fca5a5;
+        --info-bg: rgba(59, 130, 246, 0.14);
+        --info-border: rgba(96, 165, 250, 0.45);
+        --info-text: #93c5fd;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-alt: #0b1220;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --text-muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --primary-soft-text: #5eead4;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-border: rgba(52, 211, 153, 0.45);
+      --ok-text: #6ee7b7;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(251, 191, 36, 0.45);
+      --warn-text: #fcd34d;
+      --orange-bg: rgba(249, 115, 22, 0.14);
+      --orange-border: rgba(251, 146, 60, 0.45);
+      --orange-text: #fdba74;
+      --crit-bg: rgba(239, 68, 68, 0.14);
+      --crit-border: rgba(248, 113, 113, 0.45);
+      --crit-text: #fca5a5;
+      --info-bg: rgba(59, 130, 246, 0.14);
+      --info-border: rgba(96, 165, 250, 0.45);
+      --info-text: #93c5fd;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 100vh;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--mono); }
+
+    /* =========================================================================
+       HEADER & NAVIGAZIONE
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text-soft);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .back-btn:hover { background: var(--border); color: var(--text); }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text-soft);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* =========================================================================
+       LAYOUT PRINCIPALE
+       ========================================================================= */
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 14px 14px max(36px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary-soft-text);
+      white-space: nowrap;
+    }
+
+    /* Selettore categorie e ricerca */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text-soft);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .chip:hover { border-color: var(--primary); }
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .search-input {
+      width: 100%;
+      max-width: 280px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+
+    /* Griglia schede score */
+    .score-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .score-tab {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .score-tab:hover { border-color: var(--primary); }
+    .score-tab.active {
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+    }
+    .score-tab-cat {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .score-tab.active .score-tab-cat { color: var(--primary-soft-text); }
+    .score-tab-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .score-tab-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    /* =========================================================================
+       AREA CALCOLATORE ATTIVO
+       ========================================================================= */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (min-width: 840px) {
+      .calc-grid {
+        grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.92fr);
+      }
+    }
+
+    .score-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .score-head h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .score-head p {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text-soft);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--text); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); color: #ffffff; }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; }
+
+    /* Lista criteri */
+    .criteria-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .criterion-toggle {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.14s ease;
+    }
+    .criterion-toggle:hover { border-color: var(--primary); }
+    .criterion-toggle.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .criterion-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .criterion-toggle input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin: 1px 0 0;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .crit-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .crit-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .crit-pts {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary-soft-text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 8px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .criterion-toggle.selected .crit-pts {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Input numerico (es. Età PESI, D-dimero YEARS, Bilirubina/INR/Cr/Na MELD) */
+    .criterion-number {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      flex-wrap: wrap;
+    }
+    .num-input-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .num-input {
+      width: 102px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      font-family: var(--mono);
+      font-size: 14.5px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+    .num-input:focus { border-color: var(--primary); }
+
+    /* Selettore radio (griglia compatta o lista verticale per criteri estesi) */
+    .criterion-radio {
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .criterion-radio.disabled {
+      opacity: 0.58;
+      pointer-events: none;
+    }
+    .radio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .radio-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .radio-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-soft);
+      border-radius: 9px;
+      padding: 8px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+    .radio-btn span.rpts {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .radio-btn:hover { border-color: var(--primary); }
+    .radio-btn.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .radio-btn.selected span.rpts { color: rgba(255, 255, 255, 0.92); }
+
+    .radio-row-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      padding: 9px 11px;
+    }
+    .radio-row-btn .r-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+    .radio-row-btn .r-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .radio-row-btn.selected .r-sub {
+      color: rgba(255, 255, 255, 0.86);
+    }
+    .radio-row-btn span.rpts {
+      display: inline-block;
+      margin-top: 0;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary-soft-text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .radio-row-btn.selected span.rpts {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       PANNELLO RISULTATO (STICKY SU DESKTOP)
+       ========================================================================= */
+    .result-sticky {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 840px) {
+      .result-sticky {
+        position: sticky;
+        top: 76px;
+      }
+    }
+
+    .result-box {
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .result-box.lvl-ok     { background: var(--ok-bg);     border-color: var(--ok-border);     color: var(--ok-text); }
+    .result-box.lvl-warn   { background: var(--warn-bg);   border-color: var(--warn-border);   color: var(--warn-text); }
+    .result-box.lvl-orange { background: var(--orange-bg); border-color: var(--orange-border); color: var(--orange-text); }
+    .result-box.lvl-crit   { background: var(--crit-bg);   border-color: var(--crit-border);   color: var(--crit-text); }
+    .result-box.lvl-info   { background: var(--info-bg);   border-color: var(--info-border);   color: var(--info-text); }
+
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .result-score-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.85;
+    }
+    .result-score-num {
+      font-family: var(--mono);
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.05;
+      margin-top: 4px;
+    }
+    .result-score-max {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.72;
+    }
+
+    .result-badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid currentColor;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: right;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .result-badge {
+        background: rgba(2, 6, 23, 0.45);
+      }
+    }
+    :root[data-theme="dark"] .result-badge {
+      background: rgba(2, 6, 23, 0.45);
+    }
+
+    .result-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .result-stat {
+      background: rgba(255, 255, 255, 0.52);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .result-stat {
+        background: rgba(2, 6, 23, 0.35);
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+    }
+    :root[data-theme="dark"] .result-stat {
+      background: rgba(2, 6, 23, 0.35);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .result-stat-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.8;
+    }
+    .result-stat-val {
+      margin-top: 2px;
+      font-family: var(--mono);
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+
+    .result-action {
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    .sub-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-soft);
+    }
+    .sub-card h3 {
+      margin: 0 0 6px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .sub-card ul {
+      margin: 0;
+      padding-left: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .factors-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .factor-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-soft);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .roadmap-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+      max-width: 92vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a id="back-to-app" href="../index.html" class="back-btn hidden">← App</a>
+        <div class="brand-icon" aria-hidden="true">∑</div>
+        <div>
+          <h1 class="brand-title">
+            Score Clinici
+            <span id="score-count-badge" class="pill">13 Score</span>
+          </h1>
+          <p class="brand-sub">Cardiologia • TEV / EP • Sepsi &amp; Emergenza • Epatologia — 100% offline</p>
+        </div>
+      </div>
+      <button id="btn-theme" type="button" class="icon-btn" title="Cambia tema chiaro/scuro">Tema</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SELETTORE SCORE -->
+    <section class="card" aria-label="Elenco score clinici">
+      <div class="toolbar">
+        <div id="category-chips" class="chip-row"></div>
+        <input id="score-search" type="search" class="search-input" placeholder="Cerca score (es. SOFA, PERC, MELD, PESI)..." />
+      </div>
+      <div id="score-tabs" class="score-tabs"></div>
+    </section>
+
+    <!-- AREA CALCOLATORE ATTIVO -->
+    <section id="calculator-card" class="card" aria-live="polite"></section>
+
+    <!-- DISCLAIMER -->
+    <section class="card roadmap-note">
+      <div>
+        <strong>Architettura modulare:</strong> 13 score clinici attivi e pronti all&apos;uso anche offline. Per aggiungerne altri (es. <em>CURB-65, NEWS2, Cockcroft-Gault, MDRD, NIHSS</em>) basta inserirli in <code class="mono">SCORES_REGISTRY</code>.
+      </div>
+      <span style="font-size: 11px;">Strumento di supporto allo studio: verifica sempre con giudizio clinico e linee guida vigenti.</span>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       1. FORMATTAZIONE & UTILITY
+       ========================================================================= */
+    function formatNumIT(n) {
+      return Number.isInteger(n) ? String(n) : String(n).replace('.', ',');
+    }
+
+    function parseNumInput(val) {
+      if (val === null || val === undefined) return NaN;
+      const s = String(val).trim().replace(',', '.');
+      if (!s) return NaN;
+      const n = Number(s);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function copyTextSafe(text) {
+      const fallback = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (err) {
+          return false;
+        }
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('Riassunto copiato negli appunti!'),
+          () => showToast(fallback() ? 'Riassunto copiato negli appunti!' : 'Impossibile copiare automaticamente.')
+        );
+      } else {
+        showToast(fallback() ? 'Riassunto copiato negli appunti!' : 'Impossibile copiare automaticamente.');
+      }
+    }
+
+    /* =========================================================================
+       2. REGISTRO MODULARE SCORE CLINICI (Lotto 1 + Lotto 2 = 13 Score)
+       ========================================================================= */
+    const CATEGORIES = [
+      { id: 'all', label: 'Tutti' },
+      { id: 'ep', label: 'Embolia Polmonare' },
+      { id: 'fa', label: 'Fibrillazione Atriale' },
+      { id: 'sepsi', label: 'Sepsi & Emergenza' },
+      { id: 'epato', label: 'Epatologia' }
+    ];
+
+    const CHA2DS2_VA_RATES = [0.5, 1.5, 2.9, 5.1, 7.3, 11.2, 15.5, 14.7, 19.5];
+    const HAS_BLED_RATES = ['~1,0%', '~3,4%', '~4,1%', '~5,8%', '~8,9%', '~9,1%', '~12–15%', '~12–15%', '~12–15%', '~12–15%'];
+
+    const SCORES_REGISTRY = [
+      /* -----------------------------------------------------------------------
+         LOTTO 1: PESI, sPESI, CHA2DS2-VA, HAS-BLED, Wells EP
+         ----------------------------------------------------------------------- */
+      {
+        id: 'pesi',
+        short: 'PESI',
+        title: 'PESI — Pulmonary Embolism Severity Index',
+        category: 'ep',
+        categoryLabel: 'Embolia Polmonare',
+        subtitle: 'Prognosi a 30 gg nell\'EP già confermata (11 variabili).',
+        description: 'Stratifica la mortalità a 30 giorni in 5 classi (I–V) dopo conferma diagnostica di embolia polmonare (Aujesky et al., 2005).',
+        maxLabel: 'Età + criteri',
+        quickLinks: [{ target: 'spesi', label: 'sPESI (6 voci) →' }],
+        fields: [
+          { id: 'age', type: 'number', label: 'Età del paziente (anni)', sub: '1 punto per ogni anno di età', unit: 'anni', min: 18, max: 110, defaultVal: 60 },
+          { id: 'male', type: 'bool', label: 'Sesso maschile', sub: 'Fattore di rischio demografico', pts: 10 },
+          { id: 'cancer', type: 'bool', label: 'Neoplasia', sub: 'Storia di tumore maligno attivo o pregresso', pts: 30 },
+          { id: 'hf', type: 'bool', label: 'Scompenso cardiaco', sub: 'Insufficienza cardiaca nota', pts: 10 },
+          { id: 'lung', type: 'bool', label: 'Malattia polmonare cronica', sub: 'Es. BPCO, interstiziopatia, pneumopatia cronica', pts: 10 },
+          { id: 'hr', type: 'bool', label: 'Frequenza cardiaca ≥ 110 bpm', sub: 'Tachicardia all\'esordio', pts: 20 },
+          { id: 'sbp', type: 'bool', label: 'PA sistolica < 100 mmHg', sub: 'Ipotensione arteriosa', pts: 30 },
+          { id: 'rr', type: 'bool', label: 'Frequenza respiratoria ≥ 30 atti/min', sub: 'Tachipnea severa', pts: 20 },
+          { id: 'temp', type: 'bool', label: 'Temperatura < 36,0 °C', sub: 'Ipotermia', pts: 20 },
+          { id: 'ams', type: 'bool', label: 'Stato mentale alterato', sub: 'Disorientamento, letargia, stupor o coma', pts: 60 },
+          { id: 'spo2', type: 'bool', label: 'SpO₂ < 90%', sub: 'Saturazione arteriosa ridotta', pts: 20 }
+        ],
+        notes: [
+          'Da usare DOPO la conferma diagnostica di EP (non come test di esclusione pre-test).',
+          'Non sostituisce la valutazione di instabilità emodinamica, funzione VD (eco/TC) e biomarcatori (troponina, BNP/NT-proBNP).',
+          'Classi I–II (≤ 85 pt): basso rischio; dimissione precoce valutabile solo se stabile e con supporto domiciliare adeguato.'
+        ],
+        compute(values) {
+          const age = Math.max(0, Math.min(130, parseNumInput(values.age) || 0));
+          let total = Math.round(age);
+          const active = [`Età: ${Math.round(age)} (+${Math.round(age)})`];
+          this.fields.forEach((f) => {
+            if (f.type === 'bool' && values[f.id]) {
+              total += f.pts;
+              active.push(`${f.label} (+${f.pts})`);
+            }
+          });
+
+          let level = 'ok', badge = '', mortality = '', action = '', cls = '';
+          if (total <= 65) {
+            cls = 'Classe I'; level = 'ok'; badge = 'Classe I • Molto basso';
+            mortality = '0–1,6%';
+            action = 'Rischio molto basso. Possibile dimissione precoce / gestione ambulatoriale se criteri clinici e sociali favorevoli e assenza di controindicazioni.';
+          } else if (total <= 85) {
+            cls = 'Classe II'; level = 'ok'; badge = 'Classe II • Basso';
+            mortality = '1,7–3,5%';
+            action = 'Basso rischio. Valutabile gestione ambulatoriale o degenza breve se stabile, con accesso rapido a TAO e follow-up.';
+          } else if (total <= 105) {
+            cls = 'Classe III'; level = 'warn'; badge = 'Classe III • Intermedio';
+            mortality = '3,2–7,1%';
+            action = 'Rischio intermedio: indicato ricovero e valutazione di funzione ventricolare destra (ETT/CTPA) e biomarcatori (troponina, BNP).';
+          } else if (total <= 125) {
+            cls = 'Classe IV'; level = 'orange'; badge = 'Classe IV • Alto';
+            mortality = '4,0–11,4%';
+            action = 'Rischio elevato: ricovero con monitoraggio stretto, stratificazione completa e valutazione PERT secondo il quadro emodinamico.';
+          } else {
+            cls = 'Classe V'; level = 'crit'; badge = 'Classe V • Molto alto';
+            mortality = '10,0–24,5%';
+            action = 'Rischio molto elevato: monitoraggio intensivo/sub-intensivo, valutazione emodinamica continua e attivazione team multidisciplinare (PERT).';
+          }
+
+          return {
+            displayTotal: String(total),
+            level,
+            badge,
+            stats: [
+              { label: 'Classe PESI', value: cls },
+              { label: 'Mortalità 30 gg', value: mortality }
+            ],
+            action,
+            activeFactors: active,
+            summaryText: `PESI = ${total} punti (${cls}, mortalità 30 gg stimata ${mortality}) — ${badge}. Fattori: ${active.join(', ')}.`
+          };
+        }
+      },
+
+      {
+        id: 'spesi',
+        short: 'sPESI',
+        title: 'sPESI — Simplified PESI',
+        category: 'ep',
+        categoryLabel: 'Embolia Polmonare',
+        subtitle: 'Versione rapida a 6 variabili per EP confermata.',
+        description: 'Identifica i pazienti con embolia polmonare confermata a basso rischio (0) vs rischio elevato (≥ 1) (Jiménez et al., 2010).',
+        maxLabel: '/ 6',
+        quickLinks: [{ target: 'pesi', label: '← PESI (11 voci)' }],
+        fields: [
+          { id: 'age80', type: 'bool', label: 'Età > 80 anni', sub: 'Cut-off semplificato rispetto al PESI', pts: 1 },
+          { id: 'cancer', type: 'bool', label: 'Storia di neoplasia', sub: 'Tumore maligno attivo o anamnestico', pts: 1 },
+          { id: 'cardiopulm', type: 'bool', label: 'Malattia cardiopolmonare cronica', sub: 'Scompenso cardiaco o pneumopatia cronica', pts: 1 },
+          { id: 'hr', type: 'bool', label: 'Frequenza cardiaca ≥ 110 bpm', sub: 'Tachicardia', pts: 1 },
+          { id: 'sbp', type: 'bool', label: 'PA sistolica < 100 mmHg', sub: 'Ipotensione sistolica', pts: 1 },
+          { id: 'spo2', type: 'bool', label: 'SpO₂ < 90%', sub: 'Ipossiemia arteriosa', pts: 1 }
+        ],
+        notes: [
+          'Score prognostico post-diagnosi (non usare al posto di Wells EP, Revised Geneva o YEARS per indicare la TC).',
+          'Uno sPESI = 0 va sempre integrato con stabilità clinica, criteri Hestia, funzione VD e contesto domiciliare.'
+        ],
+        compute(values) {
+          let total = 0;
+          const active = [];
+          this.fields.forEach((f) => {
+            if (values[f.id]) {
+              total += f.pts;
+              active.push(`${f.label} (+1)`);
+            }
+          });
+          const isLow = total === 0;
+          return {
+            displayTotal: String(total),
+            level: isLow ? 'ok' : 'crit',
+            badge: isLow ? 'Basso rischio' : 'Rischio elevato (≥ 1)',
+            stats: [
+              { label: 'Mortalità 30 gg', value: isLow ? '1,0–1,1%' : '8,9–10,9%' },
+              { label: 'Soglia dimissione', value: isLow ? 'Candidabile*' : 'Ricovero' }
+            ],
+            action: isLow
+              ? 'Basso rischio (sPESI = 0): possibile dimissione precoce / gestione ambulatoriale (*previa verifica di stabilità clinica, assenza di disfunzione VD/biomarcatori elevati se dosati e supporto domiciliare).'
+              : 'Rischio elevato (sPESI ≥ 1): indicato ricovero e stratificazione con ecocardiogramma/CTPA (rapporto RV/LV), troponina, BNP e lattati.',
+            activeFactors: active.length ? active : ['Nessun fattore selezionato'],
+            summaryText: `sPESI = ${total}/6 — ${isLow ? 'Basso rischio (mortalità 30 gg ~1,0–1,1%)' : 'Rischio elevato (mortalità 30 gg ~8,9–10,9%)'}.`
+          };
+        }
+      },
+
+      {
+        id: 'wells_ep',
+        short: 'Wells EP',
+        title: 'Wells Score — Probabilità Pre-test EP',
+        category: 'ep',
+        categoryLabel: 'Embolia Polmonare',
+        subtitle: 'Probabilità clinica pre-test (2 e 3 livelli).',
+        description: 'Score diagnostico validato per guidare la scelta tra esclusione clinica (PERC), D-dimero o imaging diretto (CTPA / V/Q).',
+        maxLabel: '/ 12,5',
+        quickLinks: [
+          { target: 'revised_geneva', label: 'Revised Geneva →' },
+          { target: 'perc', label: 'PERC →' },
+          { target: 'years', label: 'YEARS →' }
+        ],
+        fields: [
+          { id: 'dvt', type: 'bool', label: 'Segni o sintomi clinici di TVP', sub: 'Edema unilaterale d\'arto, dolore alla palpazione venosa profonda', pts: 3 },
+          { id: 'pe1', type: 'bool', label: 'EP diagnosi più probabile (o ugualmente probabile)', sub: 'Diagnosi alternative meno probabili dell\'embolia polmonare', pts: 3 },
+          { id: 'hr', type: 'bool', label: 'Frequenza cardiaca > 100 bpm', sub: 'Tachicardia alla presentazione', pts: 1.5 },
+          { id: 'immob', type: 'bool', label: 'Immobilizzazione ≥ 3 gg o chirurgia ≤ 4 settimane', sub: 'Allettamento prolungato o intervento recente', pts: 1.5 },
+          { id: 'prev', type: 'bool', label: 'Pregressa TVP o EP documentata', sub: 'Anamnesi positiva per TEV', pts: 1.5 },
+          { id: 'hemop', type: 'bool', label: 'Emottisi', sub: 'Emissione di sangue con la tosse', pts: 1 },
+          { id: 'cancer', type: 'bool', label: 'Neoplasia attiva', sub: 'Trattamento negli ultimi 6 mesi o terapia palliativa', pts: 1 }
+        ],
+        notes: [
+          'Dosare il D-dimero solo in pazienti non anticoagulati; se età > 50 anni usare il cut-off age-adjusted (età × 10 ng/mL FEU).',
+          'In alternativa senza criterio soggettivo (+3 EP prima diagnosi) puoi usare il Revised Geneva o l\'algoritmo YEARS.'
+        ],
+        compute(values) {
+          let total = 0;
+          const active = [];
+          this.fields.forEach((f) => {
+            if (values[f.id]) {
+              total += f.pts;
+              active.push(`${f.label} (+${formatNumIT(f.pts)})`);
+            }
+          });
+          const tier2 = total <= 4 ? 'EP Improbabile (≤ 4)' : 'EP Probabile (> 4)';
+          const tier3 = total < 2 ? 'Bassa (< 2)' : (total <= 6 ? 'Intermedia (2–6)' : 'Alta (> 6)');
+          const prev3 = total < 2 ? '~1,3%' : (total <= 6 ? '~16,2%' : '~37,5%');
+
+          let level = 'ok', action = '';
+          if (total <= 4) {
+            level = total < 2 ? 'ok' : 'warn';
+            action = total < 2
+              ? 'EP improbabile (< 2): valutabile regola PERC se gestalt basso (< 15%). Altrimenti D-dimero ad alta sensibilità (age-adjusted se > 50 aa).'
+              : 'EP improbabile (≤ 4): eseguire D-dimero ad alta sensibilità (age-adjusted se > 50 aa). Se positivo → Angio-TC polmonare (CTPA).';
+          } else {
+            level = total > 6 ? 'crit' : 'orange';
+            action = 'EP probabile (> 4): procedere direttamente a imaging diagnostico (CTPA; o V/Q SPECT se controindicata), senza attendere il D-dimero.';
+          }
+
+          return {
+            displayTotal: formatNumIT(total),
+            level,
+            badge: tier2,
+            stats: [
+              { label: 'Modello 3 livelli', value: tier3 },
+              { label: 'Prevalenza EP', value: prev3 }
+            ],
+            action,
+            activeFactors: active.length ? active : ['Nessun criterio presente'],
+            summaryText: `Wells EP = ${formatNumIT(total)}/12,5 — ${tier2} | 3 livelli: ${tier3} (prevalenza stimata ${prev3}).`
+          };
+        }
+      },
+
+      /* -----------------------------------------------------------------------
+         LOTTO 2 (EP AVANZATO): Revised Geneva, PERC, YEARS
+         ----------------------------------------------------------------------- */
+      {
+        id: 'revised_geneva',
+        short: 'Revised Geneva',
+        title: 'Revised Geneva Score — Probabilità Pre-test EP',
+        category: 'ep',
+        categoryLabel: 'Embolia Polmonare',
+        subtitle: 'Completamente oggettivo (senza giudizio soggettivo).',
+        description: 'Alternativa interamente clinica e riproducibile al Wells Score per stimare la probabilità pre-test di embolia polmonare (Le Gal et al., 2006; ESC 2019).',
+        maxLabel: '/ 22',
+        quickLinks: [
+          { target: 'wells_ep', label: '← Wells EP' },
+          { target: 'perc', label: 'PERC →' },
+          { target: 'years', label: 'YEARS →' }
+        ],
+        fields: [
+          { id: 'age65', type: 'bool', label: 'Età > 65 anni', sub: 'Fattore demografico', pts: 1 },
+          { id: 'prev', type: 'bool', label: 'Pregressa TVP o EP', sub: 'Anamnesi documentata di TEV', pts: 3 },
+          { id: 'surg', type: 'bool', label: 'Chirurgia o frattura arto inf. ≤ 1 mese', sub: 'Intervento in anestesia generale o frattura recente', pts: 2 },
+          { id: 'cancer', type: 'bool', label: 'Neoplasia maligna attiva', sub: 'Solida o ematologica attiva, o considerata guarita < 1 anno', pts: 2 },
+          { id: 'pain', type: 'bool', label: 'Dolore unilaterale arto inferiore', sub: 'Riferito spontaneamente dal paziente', pts: 3 },
+          { id: 'hemop', type: 'bool', label: 'Emottisi', sub: 'Emissione di sangue con la tosse', pts: 2 },
+          {
+            id: 'hrGroup',
+            type: 'radio',
+            layout: 'row',
+            label: 'Frequenza cardiaca',
+            defaultVal: 0,
+            options: [
+              { value: 0, label: '< 75 bpm', ptsLabel: '0 pt' },
+              { value: 3, label: '75–94 bpm', ptsLabel: '+3 pt' },
+              { value: 5, label: '≥ 95 bpm', ptsLabel: '+5 pt' }
+            ]
+          },
+          { id: 'dvtSign', type: 'bool', label: 'Dolore palpazione venosa profonda + edema unilaterale', sub: 'Devono essere presenti entrambi i segni sullo stesso arto', pts: 4 }
+        ],
+        notes: [
+          'Interpretazione a 3 livelli (ESC 2019): 0–3 bassa (~8–10%), 4–10 intermedia (~28–30%), ≥ 11 alta (~65–74%).',
+          'Interpretazione a 2 livelli (ESC 2019): 0–5 EP improbabile (~12%), ≥ 6 EP probabile (~30%).',
+          'Per i pazienti > 50 anni con probabilità bassa o intermedia (< 11 pt), usare il cut-off del D-dimero age-adjusted: Età × 10 ng/mL FEU.'
+        ],
+        compute(values) {
+          let total = Number(values.hrGroup) || 0;
+          const active = [];
+          if (total === 3) active.push('FC 75–94 bpm (+3)');
+          else if (total === 5) active.push('FC ≥ 95 bpm (+5)');
+
+          this.fields.forEach((f) => {
+            if (f.type === 'bool' && values[f.id]) {
+              total += f.pts;
+              active.push(`${f.label} (+${f.pts})`);
+            }
+          });
+
+          const tier2 = total <= 5 ? 'EP Improbabile (≤ 5)' : 'EP Probabile (≥ 6)';
+          let tier3 = '', prev = '', level = 'ok', action = '';
+
+          if (total <= 3) {
+            tier3 = 'Bassa (0–3)'; prev = '~8–10%'; level = 'ok';
+            action = 'Probabilità bassa: se gestalt clinico molto basso valutare PERC; altrimenti D-dimero ad alta sensibilità (age-adjusted se > 50 aa). Se negativo, EP esclusa.';
+          } else if (total <= 10) {
+            tier3 = 'Intermedia (4–10)'; prev = '~28–30%'; level = total <= 5 ? 'warn' : 'orange';
+            action = total <= 5
+              ? 'Probabilità intermedia (≤ 5 nel modello 2 livelli): D-dimero ad alta sensibilità (age-adjusted se > 50 aa). Se positivo → CTPA.'
+              : 'Probabilità intermedia (≥ 6 nel modello 2 livelli): nel modello 2 livelli è "EP probabile" (valutare imaging diretto); nel modello 3 livelli un D-dimero HS negativo può ancora escludere EP.';
+          } else {
+            tier3 = 'Alta (≥ 11)'; prev = '~65–74%'; level = 'crit';
+            action = 'Probabilità alta (≥ 11): NON escludere con il D-dimero. Procedere direttamente con Angio-TC polmonare (CTPA; o V/Q SPECT se controindicata).';
+          }
+
+          return {
+            displayTotal: String(total),
+            level,
+            badge: tier3,
+            stats: [
+              { label: 'Modello 2 livelli', value: tier2 },
+              { label: 'Prevalenza EP', value: prev }
+            ],
+            action,
+            activeFactors: active.length ? active : ['Nessun fattore positivo (FC < 75 bpm)'],
+            summaryText: `Revised Geneva = ${total}/22 — ${tier3} | 2 livelli: ${tier2} (prevalenza stimata ${prev}).`
+          };
+        }
+      },
+
+      {
+        id: 'perc',
+        short: 'PERC',
+        title: 'PERC Rule — Esclusione Rapida EP',
+        category: 'ep',
+        categoryLabel: 'Embolia Polmonare',
+        subtitle: '8 criteri "tutto o nulla" per evitare D-dimero inutile.',
+        description: 'Esclude l\'embolia polmonare senza test diagnostici se TUTTI gli 8 criteri sono negativi in pazienti già classificati a basso rischio clinico (< 15%) (Kline et al., 2004).',
+        maxLabel: '/ 8',
+        quickLinks: [
+          { target: 'wells_ep', label: '← Wells EP' },
+          { target: 'revised_geneva', label: 'Revised Geneva →' },
+          { target: 'years', label: 'YEARS →' }
+        ],
+        fields: [
+          { id: 'age50', type: 'bool', label: 'Età ≥ 50 anni', sub: 'Cut-off anagrafico', pts: 1 },
+          { id: 'hr100', type: 'bool', label: 'Frequenza cardiaca ≥ 100 bpm', sub: 'Tachicardia', pts: 1 },
+          { id: 'spo2', type: 'bool', label: 'SpO₂ in aria ambiente < 95%', sub: 'Se il paziente è già in ossigenoterapia la regola non è applicabile', pts: 1 },
+          { id: 'swelling', type: 'bool', label: 'Edema unilaterale arto inferiore', sub: 'Gonfiore asimmetrico', pts: 1 },
+          { id: 'hemop', type: 'bool', label: 'Emottisi', sub: 'Sangue con la tosse', pts: 1 },
+          { id: 'surg', type: 'bool', label: 'Chirurgia o trauma ≤ 4 settimane', sub: 'Con necessità di anestesia generale o ricovero', pts: 1 },
+          { id: 'prev', type: 'bool', label: 'Pregressa TVP o EP', sub: 'Storia nota di TEV', pts: 1 },
+          { id: 'horm', type: 'bool', label: 'Uso di estrogeni esogeni', sub: 'Contraccettivi orali, terapia ormonale sostitutiva, estrogeni', pts: 1 }
+        ],
+        notes: [
+          'Regola binaria applicabile SOLO quando il sospetto clinico pre-test è già basso (< 15% per gestalt o Wells < 2).',
+          'Non validata in gravidanza, nei reparti ad alta prevalenza di EP o nei pazienti già in ossigenoterapia.',
+          'Se basta 1 solo criterio positivo, PERC non esclude l\'EP: eseguire D-dimero ad alta sensibilità.'
+        ],
+        compute(values) {
+          let total = 0;
+          const active = [];
+          this.fields.forEach((f) => {
+            if (values[f.id]) {
+              total += f.pts;
+              active.push(f.label);
+            }
+          });
+          const neg = total === 0;
+          return {
+            displayTotal: String(total),
+            level: neg ? 'ok' : 'warn',
+            badge: neg ? 'PERC Negativo (0)' : `PERC Positivo (${total})`,
+            stats: [
+              { label: 'Rischio EP residuo', value: neg ? '< 2%' : 'Non esclusa' },
+              { label: 'D-dimero', value: neg ? 'Non indicato' : 'Da valutare' }
+            ],
+            action: neg
+              ? 'PERC Negativo (0/8): se la probabilità pre-test era già bassa (< 15%), l\'EP può essere esclusa senza D-dimero né imaging e occorre cercare diagnosi alternative.'
+              : 'PERC Positivo (≥ 1 criterio presente): NON è possibile escludere l\'EP clinicamente. Procedere con D-dimero ad alta sensibilità (age-adjusted se > 50 aa) o algoritmo YEARS.',
+            activeFactors: active.length ? active : ['Tutti gli 8 criteri sono assenti'],
+            summaryText: `PERC = ${total}/8 (${neg ? 'Negativo — EP esclusa se pre-test < 15%' : 'Positivo — non esclude EP, indicare D-dimero/iter diagnostico'}).`
+          };
+        }
+      },
+
+      {
+        id: 'years',
+        short: 'YEARS',
+        title: 'Algoritmo YEARS (+ D-dimero Age-Adjusted)',
+        category: 'ep',
+        categoryLabel: 'Embolia Polmonare',
+        subtitle: 'Soglia D-dimero dinamica (500 vs 1000 ng/mL FEU).',
+        description: 'Riduce gli esami Angio-TC modulando la soglia del D-dimero in base a 3 soli criteri clinici (van der Hulle et al., Lancet 2017).',
+        maxLabel: '/ 3',
+        quickLinks: [
+          { target: 'wells_ep', label: '← Wells EP' },
+          { target: 'revised_geneva', label: 'Revised Geneva →' },
+          { target: 'pesi', label: 'PESI →' }
+        ],
+        fields: [
+          { id: 'dvt', type: 'bool', label: 'Segni clinici di TVP', sub: 'Edema unilaterale, dolore/eritema lungo il decorso venoso profondo', pts: 1 },
+          { id: 'hemop', type: 'bool', label: 'Emottisi', sub: 'Emissione di sangue con la tosse', pts: 1 },
+          { id: 'pe1', type: 'bool', label: 'EP diagnosi più probabile', sub: 'Diagnosi alternative meno probabili', pts: 1 },
+          { id: 'pregnant', type: 'bool', label: 'Paziente in gravidanza (informativo)', sub: 'Attiva le indicazioni dell\'algoritmo YEARS adattato in gravidanza', pts: 0 },
+          { id: 'ddimer', type: 'number', label: 'D-dimero (opzionale, ng/mL FEU)', sub: 'Equivale a µg/L FEU; es. 500 = 0,5 µg/mL', unit: 'ng/mL', min: 0, max: 20000, step: '10', defaultVal: '' },
+          { id: 'age', type: 'number', label: 'Età (opzionale, per confronto age-adjusted)', sub: 'Se > 50 anni: cut-off classico = Età × 10 ng/mL', unit: 'anni', min: 18, max: 110, step: '1', defaultVal: '' }
+        ],
+        notes: [
+          '0 criteri YEARS → soglia D-dimero < 1000 ng/mL FEU. Se ≥ 1 criterio → soglia < 500 ng/mL FEU.',
+          'Cautela (validazione esterna JTH 2020): con 0 criteri e D-dimero tra la soglia age-adjusted e 1000 ng/mL valutare attentamente il rischio clinico individuale.',
+          'Attenzione alle unità di misura del laboratorio: in unità DDU (non FEU), moltiplicare il valore × 2.'
+        ],
+        compute(values) {
+          let criteriaCount = 0;
+          const active = [];
+          ['dvt', 'hemop', 'pe1'].forEach((id) => {
+            if (values[id]) {
+              criteriaCount += 1;
+              const f = this.fields.find((x) => x.id === id);
+              active.push(`${f.label} (+1)`);
+            }
+          });
+          const pregnant = Boolean(values.pregnant);
+          if (pregnant) active.push('Gravidanza (algoritmo adattato)');
+
+          const threshold = criteriaCount === 0 ? 1000 : 500;
+          const age = parseNumInput(values.age);
+          const ageAdj = Number.isFinite(age) && age > 50 ? Math.round(age * 10) : (Number.isFinite(age) ? 500 : null);
+          const ddimer = parseNumInput(values.ddimer);
+          const hasDdimer = Number.isFinite(ddimer) && ddimer >= 0;
+
+          let level = criteriaCount === 0 ? 'info' : 'warn';
+          let badge = `Soglia < ${threshold} ng/mL`;
+          let action = '';
+
+          if (pregnant && values.dvt) {
+            action = 'Gravidanza con segni clinici di TVP: eseguire prima ecodoppler venoso compressivo (CUS) degli arti inferiori. Se TVP confermata, iniziare anticoagulazione senza attendere CTPA; se negativa, proseguire con D-dimero/YEARS.';
+          } else if (!hasDdimer) {
+            action = `Con ${criteriaCount} criteri YEARS la soglia di esclusione è D-dimero < ${threshold} ng/mL FEU. Inserisci il valore del D-dimero per l'interpretazione automatica.`;
+          } else if (ddimer < threshold) {
+            level = 'ok';
+            badge = 'EP Esclusa (YEARS)';
+            const warnMid = (criteriaCount === 0 && ageAdj !== null && ddimer >= ageAdj);
+            action = warnMid
+              ? `D-dimero (${ddimer} ng/mL) < ${threshold} ng/mL (EP esclusa secondo YEARS), ma ≥ soglia age-adjusted (${ageAdj} ng/mL): valutare con cautela il quadro clinico complessivo.`
+              : `D-dimero (${ddimer} ng/mL) < ${threshold} ng/mL FEU: EP esclusa senza necessità di Angio-TC polmonare.`;
+            if (warnMid) level = 'warn';
+          } else {
+            level = 'crit';
+            badge = 'CTPA Indicata';
+            action = `D-dimero (${ddimer} ng/mL) ≥ ${threshold} ng/mL FEU: eseguire Angio-TC polmonare (CTPA; in gravidanza valutare CUS/scintigrafia o CTPA a basso dosaggio secondo protocollo).`;
+          }
+
+          return {
+            displayTotal: String(criteriaCount),
+            level,
+            badge,
+            stats: [
+              { label: 'Cut-off YEARS', value: `< ${threshold} ng/mL` },
+              { label: 'Cut-off age-adj.', value: ageAdj !== null ? `< ${ageAdj} ng/mL` : 'Inserisci età' }
+            ],
+            action,
+            activeFactors: active.length ? active : ['0 criteri YEARS (soglia < 1000 ng/mL)'],
+            summaryText: `YEARS = ${criteriaCount}/3 (soglia < ${threshold} ng/mL FEU${hasDdimer ? `, D-dimero = ${ddimer} ng/mL` : ''}${ageAdj !== null ? `, age-adj. < ${ageAdj}` : ''}) — ${badge}.`
+          };
+        }
+      },
+
+      /* -----------------------------------------------------------------------
+         LOTTO 1 (FIBRILLAZIONE ATRIALE): CHA2DS2-VA, HAS-BLED
+         ----------------------------------------------------------------------- */
+      {
+        id: 'cha2ds2va',
+        short: 'CHA₂DS₂-VA',
+        title: 'CHA₂DS₂-VA — Rischio Ictus in FA',
+        category: 'fa',
+        categoryLabel: 'Fibrillazione Atriale',
+        subtitle: 'Linee Guida ESC 2024 (senza categoria sesso).',
+        description: 'Stima il rischio tromboembolico annuo nella fibrillazione/flutter atriale clinico per guidare l\'indicazione alla terapia anticoagulante orale (TAO).',
+        maxLabel: '/ 8',
+        quickLinks: [{ target: 'hasbled', label: 'HAS-BLED →' }],
+        fields: [
+          { id: 'chf', type: 'bool', label: 'C — Scompenso cardiaco (HF)', sub: 'Segni/sintomi o disfunzione sistolica VS', pts: 1 },
+          { id: 'htn', type: 'bool', label: 'H — Ipertensione arteriosa', sub: 'PA > 140/90 mmHg a riposo o in terapia antipertensiva', pts: 1 },
+          {
+            id: 'ageGroup',
+            type: 'radio',
+            layout: 'row',
+            label: 'A₂ / A — Fascia d\'età',
+            defaultVal: 0,
+            options: [
+              { value: 0, label: '< 65 anni', ptsLabel: '0 pt' },
+              { value: 1, label: '65–74 anni', ptsLabel: '+1 pt' },
+              { value: 2, label: '≥ 75 anni', ptsLabel: '+2 pt' }
+            ]
+          },
+          { id: 'dm', type: 'bool', label: 'D — Diabete mellito', sub: 'Diabete tipo 1 o 2, o terapia ipoglicemizzante', pts: 1 },
+          { id: 'stroke', type: 'bool', label: 'S₂ — Ictus / TIA / Tromboembolia', sub: 'Pregresso ictus ischemico, TIA o embolia arteriosa', pts: 2 },
+          { id: 'vasc', type: 'bool', label: 'V — Malattia vascolare', sub: 'Pregresso IM, PAD o placca aortica', pts: 1 }
+        ],
+        notes: [
+          'Nella cardiomiopatia ipertrofica (HCM) e nell\'amiloidosi cardiaca la TAO è indicata indipendentemente dallo score CHA₂DS₂-VA.',
+          'Preferire DOAC rispetto agli AVK, salvo protesi valvolari meccaniche e stenosi mitralica moderato-severa.',
+          'Tassi annui di ictus senza TAO derivati dalla coorte FinACAF (2024).'
+        ],
+        compute(values) {
+          let total = Number(values.ageGroup) || 0;
+          const active = [];
+          if (total === 1) active.push('Età 65–74 (+1)');
+          if (total === 2) active.push('Età ≥ 75 (+2)');
+          this.fields.forEach((f) => {
+            if (f.type === 'bool' && values[f.id]) {
+              total += f.pts;
+              active.push(`${f.label.split('—')[0].trim()} (+${f.pts})`);
+            }
+          });
+          const rateNoOac = CHA2DS2_VA_RATES[Math.min(8, total)];
+          const rateWithDoac = (rateNoOac * 0.35).toFixed(1).replace('.', ',');
+          const rateNoOacStr = rateNoOac.toFixed(1).replace('.', ',') + '%';
+
+          let level = 'ok', badge = '', action = '';
+          if (total === 0) {
+            level = 'ok'; badge = 'Rischio basso (0)';
+            action = 'TAO non indicata di routine (salvo HCM, amiloidosi cardiaca o cardioversione/ablazione). Rivalutare periodicamente.';
+          } else if (total === 1) {
+            level = 'warn'; badge = 'Rischio intermedio (1)';
+            action = 'TAO dovrebbe essere considerata (Classe IIa ESC 2024), valutando preferenze del paziente e rischio emorragico.';
+          } else {
+            level = total >= 4 ? 'crit' : 'orange';
+            badge = total >= 4 ? `Rischio alto (${total})` : `Rischio moderato (${total})`;
+            action = 'TAO raccomandata (Classe I, A ESC 2024). Preferire DOAC salvo protesi meccaniche o stenosi mitralica moderato-severa (AVK).';
+          }
+
+          return {
+            displayTotal: String(total),
+            level,
+            badge,
+            stats: [
+              { label: 'Ictus/anno (no TAO)', value: rateNoOacStr },
+              { label: 'Stima con DOAC', value: `~${rateWithDoac}%` }
+            ],
+            action,
+            activeFactors: active.length ? active : ['Nessun fattore di rischio presente'],
+            summaryText: `CHA₂DS₂-VA = ${total}/8 (rischio ictus stimato ${rateNoOacStr}/anno senza TAO) — ${badge}.`
+          };
+        }
+      },
+
+      {
+        id: 'hasbled',
+        short: 'HAS-BLED',
+        title: 'HAS-BLED — Rischio Emorragico Maggiore',
+        category: 'fa',
+        categoryLabel: 'Fibrillazione Atriale',
+        subtitle: 'Fattori emorragici modificabili in corso di TAO.',
+        description: 'Valuta il rischio annuo di sanguinamento maggiore nei pazienti con FA candidati o in terapia anticoagulante (Pisters et al., 2010).',
+        maxLabel: '/ 9',
+        quickLinks: [{ target: 'cha2ds2va', label: '← CHA₂DS₂-VA' }],
+        fields: [
+          { id: 'htn', type: 'bool', label: 'H — Ipertensione non controllata', sub: 'PA sistolica > 160 mmHg', pts: 1 },
+          { id: 'renal', type: 'bool', label: 'A — Funzione renale anomala', sub: 'Dialisi, trapianto o creatinina > 2,26 mg/dL (> 200 µmol/L)', pts: 1 },
+          { id: 'liver', type: 'bool', label: 'A — Funzione epatica anomala', sub: 'Cirrosi o bilirubina > 2× ULN + AST/ALT/ALP > 3× ULN', pts: 1 },
+          { id: 'stroke', type: 'bool', label: 'S — Pregresso ictus', sub: 'Anamnesi positiva per ictus', pts: 1 },
+          { id: 'bleed', type: 'bool', label: 'B — Sanguinamento / predisposizione', sub: 'Pregresso sanguinamento maggiore, anemia o diatesi emorragica', pts: 1 },
+          { id: 'inr', type: 'bool', label: 'L — INR labile (se in AVK)', sub: 'TTR < 60% o INR instabili/elevati', pts: 1 },
+          { id: 'age65', type: 'bool', label: 'E — Età > 65 anni', sub: 'Paziente anziano', pts: 1 },
+          { id: 'drugs', type: 'bool', label: 'D — Farmaci predisponenti', sub: 'Antiaggreganti (ASA, clopidogrel) o FANS concomitanti', pts: 1 },
+          { id: 'alcohol', type: 'bool', label: 'D — Alcol', sub: '≥ 8 unità alcoliche/settimana', pts: 1 }
+        ],
+        notes: [
+          'Un punteggio ≥ 3 NON controindica automaticamente la TAO: indica di correggere i fattori modificabili e programmare un follow-up ravvicinato.'
+        ],
+        compute(values) {
+          let total = 0;
+          const active = [];
+          this.fields.forEach((f) => {
+            if (values[f.id]) {
+              total += f.pts;
+              active.push(`${f.label.split('—')[0].trim()} (+1)`);
+            }
+          });
+          const rate = HAS_BLED_RATES[Math.min(9, total)];
+          const isHigh = total >= 3;
+          return {
+            displayTotal: String(total),
+            level: isHigh ? 'orange' : (total === 2 ? 'warn' : 'ok'),
+            badge: isHigh ? 'Rischio alto (≥ 3)' : (total === 2 ? 'Rischio moderato' : 'Rischio basso'),
+            stats: [
+              { label: 'Sanguinamenti/anno', value: rate },
+              { label: 'Indicazione', value: isHigh ? 'Correggi fattori' : 'Monitoraggio std' }
+            ],
+            action: isHigh
+              ? 'HAS-BLED ≥ 3: NON sospendere la TAO solo in base allo score. Correggi i fattori modificabili (PA, FANS, alcol, TTR/INR) e rivaluta con maggiore frequenza.'
+              : 'Rischio emorragico contenuto: prosegui il monitoraggio periodico di funzione renale, epatica, emocromo e aderenza.',
+            activeFactors: active.length ? active : ['Nessun fattore selezionato'],
+            summaryText: `HAS-BLED = ${total}/9 (rischio emorragico stimato ${rate}/anno) — ${isHigh ? 'Alto rischio: correggere fattori modificabili' : 'Rischio basso-moderato'}.`
+          };
+        }
+      },
+
+      /* -----------------------------------------------------------------------
+         LOTTO 2 (SEPSI & EMERGENZA): qSOFA, SOFA, GCS
+         ----------------------------------------------------------------------- */
+      {
+        id: 'qsofa',
+        short: 'qSOFA',
+        title: 'qSOFA — Quick SOFA (Bedside)',
+        category: 'sepsi',
+        categoryLabel: 'Sepsi & Emergenza',
+        subtitle: '3 criteri rapidi al letto per identificare pazienti ad alto rischio.',
+        description: 'Strumento rapido extra-terapia intensiva (Sepsis-3, Singer et al. 2016) per individuare pazienti con sospetta infezione a maggior rischio di esito sfavorevole.',
+        maxLabel: '/ 3',
+        quickLinks: [
+          { target: 'sofa', label: 'SOFA completo →' },
+          { target: 'gcs', label: 'Calcola GCS →' }
+        ],
+        fields: [
+          { id: 'rr', type: 'bool', label: 'Frequenza respiratoria ≥ 22 atti/min', sub: 'Tachipnea', pts: 1 },
+          { id: 'ams', type: 'bool', label: 'Stato mentale alterato', sub: 'GCS < 15 o nuova confusione/sonnolenza', pts: 1 },
+          { id: 'sbp', type: 'bool', label: 'PA sistolica ≤ 100 mmHg', sub: 'Ipotensione arteriosa', pts: 1 }
+        ],
+        notes: [
+          'Surviving Sepsis Campaign (SSC 2021): NON usare il qSOFA come unico test di screening per la sepsi (preferire SIRS, NEWS o MEWS per maggiore sensibilità).',
+          'Il qSOFA non diagnostica la sepsi: per confermare la disfunzione d\'organo secondo Sepsis-3 calcolare il SOFA (ΔSOFA ≥ 2).'
+        ],
+        compute(values) {
+          let total = 0;
+          const active = [];
+          this.fields.forEach((f) => {
+            if (values[f.id]) {
+              total += f.pts;
+              active.push(`${f.label} (+1)`);
+            }
+          });
+          const isHigh = total >= 2;
+          return {
+            displayTotal: String(total),
+            level: isHigh ? 'crit' : (total === 1 ? 'warn' : 'ok'),
+            badge: isHigh ? 'Alto rischio (≥ 2)' : 'Basso rischio (< 2)',
+            stats: [
+              { label: 'Mortalità osped.', value: isHigh ? '↑ 3–14×' : 'Bassa*' },
+              { label: 'Passo successivo', value: isHigh ? 'Calcola SOFA' : 'Rivaluta NEWS' }
+            ],
+            action: isHigh
+              ? 'qSOFA ≥ 2: elevato rischio di mortalità o ricovero prolungato in TI. Valutare subito il SOFA completo, lattati, emocolture e terapia empirica/rianimazione secondo bundle sepsi.'
+              : 'qSOFA < 2 (*NON esclude la sepsi): se persiste sospetto clinico di infezione o deterioramento, calcolare NEWS/SIRS, lattati e SOFA.',
+            activeFactors: active.length ? active : ['Nessun criterio presente'],
+            summaryText: `qSOFA = ${total}/3 — ${isHigh ? 'Alto rischio: calcolare SOFA e valutare bundle sepsi' : 'Basso rischio (non esclude sepsi)'}.`
+          };
+        }
+      },
+
+      {
+        id: 'sofa',
+        short: 'SOFA',
+        title: 'SOFA — Sequential Organ Failure Assessment',
+        category: 'sepsi',
+        categoryLabel: 'Sepsi & Emergenza',
+        subtitle: '6 apparati (0–24 pt) • Definizione Sepsis-3 (ΔSOFA ≥ 2).',
+        description: 'Quantifica la gravità della disfunzione multiorgano in area critica e permette il monitoraggio seriale ogni 24 ore (Vincent et al., 1996; Sepsis-3, 2016).',
+        maxLabel: '/ 24',
+        quickLinks: [
+          { target: 'qsofa', label: '← qSOFA' },
+          { target: 'gcs', label: 'Calcola GCS →' }
+        ],
+        fields: [
+          { id: 'baseline', type: 'number', label: 'SOFA basale (pre-esistente)', sub: 'Assumere 0 se non nota disfunzione d\'organo cronica', unit: 'pt', min: 0, max: 20, step: '1', defaultVal: 0 },
+          {
+            id: 'resp',
+            type: 'radio',
+            layout: 'stack',
+            label: 'Respiratorio — PaO₂/FiO₂ (mmHg)',
+            defaultVal: 0,
+            options: [
+              { value: 0, label: '≥ 400 mmHg', ptsLabel: '0 pt' },
+              { value: 1, label: '300–399 mmHg (< 400)', ptsLabel: '+1 pt' },
+              { value: 2, label: '200–299 mmHg (< 300)', ptsLabel: '+2 pt' },
+              { value: 3, label: '100–199 mmHg (< 200)', sub: 'Con supporto respiratorio', ptsLabel: '+3 pt' },
+              { value: 4, label: '< 100 mmHg', sub: 'Con supporto respiratorio', ptsLabel: '+4 pt' }
+            ]
+          },
+          {
+            id: 'coag',
+            type: 'radio',
+            layout: 'stack',
+            label: 'Coagulazione — Piastrine (×10³/µL)',
+            defaultVal: 0,
+            options: [
+              { value: 0, label: '≥ 150 ×10³/µL', ptsLabel: '0 pt' },
+              { value: 1, label: '100–149 (< 150)', ptsLabel: '+1 pt' },
+              { value: 2, label: '50–99 (< 100)', ptsLabel: '+2 pt' },
+              { value: 3, label: '20–49 (< 50)', ptsLabel: '+3 pt' },
+              { value: 4, label: '< 20 ×10³/µL', ptsLabel: '+4 pt' }
+            ]
+          },
+          {
+            id: 'liver',
+            type: 'radio',
+            layout: 'stack',
+            label: 'Fegato — Bilirubina totale (mg/dL)',
+            defaultVal: 0,
+            options: [
+              { value: 0, label: '< 1,2 mg/dL (< 20 µmol/L)', ptsLabel: '0 pt' },
+              { value: 1, label: '1,2–1,9 mg/dL (20–32 µmol/L)', ptsLabel: '+1 pt' },
+              { value: 2, label: '2,0–5,9 mg/dL (33–101 µmol/L)', ptsLabel: '+2 pt' },
+              { value: 3, label: '6,0–11,9 mg/dL (102–204 µmol/L)', ptsLabel: '+3 pt' },
+              { value: 4, label: '≥ 12,0 mg/dL (> 204 µmol/L)', ptsLabel: '+4 pt' }
+            ]
+          },
+          {
+            id: 'cv',
+            type: 'radio',
+            layout: 'stack',
+            label: 'Cardiovascolare — PAM / Vasopressori (µg/kg/min)',
+            defaultVal: 0,
+            options: [
+              { value: 0, label: 'PAM ≥ 70 mmHg', sub: 'Nessun farmaco vasoattivo', ptsLabel: '0 pt' },
+              { value: 1, label: 'PAM < 70 mmHg', sub: 'Nessun farmaco vasoattivo', ptsLabel: '+1 pt' },
+              { value: 2, label: 'Dopamina ≤ 5 o dobutamina', sub: 'Dobutamina a qualsiasi dose (≥ 1 ora)', ptsLabel: '+2 pt' },
+              { value: 3, label: 'Dopamina > 5 o adr./noradr. ≤ 0,1', sub: 'Somministrati per ≥ 1 ora', ptsLabel: '+3 pt' },
+              { value: 4, label: 'Dopamina > 15 o adr./noradr. > 0,1', sub: 'Somministrati per ≥ 1 ora', ptsLabel: '+4 pt' }
+            ]
+          },
+          {
+            id: 'cns',
+            type: 'radio',
+            layout: 'stack',
+            label: 'SNC — Glasgow Coma Scale (GCS)',
+            defaultVal: 0,
+            options: [
+              { value: 0, label: 'GCS 15', ptsLabel: '0 pt' },
+              { value: 1, label: 'GCS 13–14', ptsLabel: '+1 pt' },
+              { value: 2, label: 'GCS 10–12', ptsLabel: '+2 pt' },
+              { value: 3, label: 'GCS 6–9', ptsLabel: '+3 pt' },
+              { value: 4, label: 'GCS < 6 (3–5)', ptsLabel: '+4 pt' }
+            ]
+          },
+          {
+            id: 'renal',
+            type: 'radio',
+            layout: 'stack',
+            label: 'Renale — Creatinina (mg/dL) o diuresi',
+            defaultVal: 0,
+            options: [
+              { value: 0, label: '< 1,2 mg/dL (< 110 µmol/L)', ptsLabel: '0 pt' },
+              { value: 1, label: '1,2–1,9 mg/dL (110–170 µmol/L)', ptsLabel: '+1 pt' },
+              { value: 2, label: '2,0–3,4 mg/dL (171–299 µmol/L)', ptsLabel: '+2 pt' },
+              { value: 3, label: '3,5–4,9 mg/dL o diuresi < 500 mL/24h', ptsLabel: '+3 pt' },
+              { value: 4, label: '≥ 5,0 mg/dL o diuresi < 200 mL/24h', ptsLabel: '+4 pt' }
+            ]
+          }
+        ],
+        notes: [
+          'Sepsis-3: sospetta/confermata infezione + incremento acuto ΔSOFA ≥ 2 punti rispetto al basale.',
+          'Shock settico: sepsi + necessità di vasopressori per mantenere PAM ≥ 65 mmHg + lattati > 2 mmol/L nonostante adeguata rianimazione volemica.',
+          'Nei pazienti sedati utilizzare il GCS presunto in assenza di sedazione. Il trend seriale ΔSOFA nelle prime 48 ore è più informativo del singolo valore.',
+          'Mortalità iniziale riferita alla coorte storica Ferreira et al. (JAMA 2001). Lo score qui riportato è lo standard SOFA-1 tuttora riferimento di Sepsis-3.'
+        ],
+        compute(values) {
+          const systems = [
+            { id: 'resp', name: 'Resp' },
+            { id: 'coag', name: 'Coag' },
+            { id: 'liver', name: 'Fegato' },
+            { id: 'cv', name: 'CV' },
+            { id: 'cns', name: 'SNC' },
+            { id: 'renal', name: 'Renale' }
+          ];
+          let total = 0;
+          const active = [];
+          systems.forEach((s) => {
+            const p = Number(values[s.id]) || 0;
+            total += p;
+            if (p > 0) active.push(`${s.name}: +${p}`);
+          });
+
+          const baseline = Math.max(0, Math.min(20, Math.round(parseNumInput(values.baseline) || 0)));
+          const delta = total - baseline;
+
+          let mort = '0%';
+          if (total <= 1) mort = '~0%';
+          else if (total <= 3) mort = '~6,4%';
+          else if (total <= 5) mort = '~20,2%';
+          else if (total <= 7) mort = '~21,5%';
+          else if (total <= 9) mort = '~33,3%';
+          else if (total <= 11) mort = '~50,0%';
+          else if (total <= 14) mort = '~95,2%';
+          else mort = '> 95%';
+
+          const isSepsis3 = delta >= 2;
+          let level = 'ok', badge = '';
+          if (total <= 1) { level = 'ok'; badge = 'Disfunzione assente/minima'; }
+          else if (total <= 5) { level = 'warn'; badge = isSepsis3 ? 'ΔSOFA ≥ 2 (Sepsi-3)' : 'Disfunzione lieve'; }
+          else if (total <= 9) { level = 'orange'; badge = isSepsis3 ? 'Moderato • ΔSOFA ≥ 2' : 'Disfunzione moderata'; }
+          else { level = 'crit'; badge = 'Disfunzione severa'; }
+
+          const action = isSepsis3
+            ? `ΔSOFA = +${delta} rispetto al basale (${baseline}): in presenza di infezione sospetta o confermata soddisfa i criteri Sepsis-3 per SEPSI. Avviare subito il bundle diagnostico-terapeutico e valutare monitoraggio intensivo.`
+            : (delta > 0
+              ? `ΔSOFA = +${delta}: monitorare strettamente l'andamento clinico e rivalutare il punteggio serialmente (ogni 24 ore o al variare delle condizioni).`
+              : 'Nessun peggioramento acuto rispetto al basale inserito. Rivalutare in caso di nuovi esami o variazioni emodinamiche.');
+
+          return {
+            displayTotal: String(total),
+            level,
+            badge,
+            stats: [
+              { label: 'ΔSOFA vs basale', value: `${delta >= 0 ? '+' : ''}${delta} pt` },
+              { label: 'Mort. iniziale*', value: mort }
+            ],
+            action,
+            activeFactors: active.length ? active : ['Tutti i 6 apparati a 0 pt'],
+            summaryText: `SOFA = ${total}/24 (basale ${baseline}, ΔSOFA ${delta >= 0 ? '+' : ''}${delta}, mort. iniziale stimata ${mort}) — ${active.length ? active.join(', ') : 'nessuna disfunzione'}.`
+          };
+        }
+      },
+
+      {
+        id: 'gcs',
+        short: 'GCS',
+        title: 'Glasgow Coma Scale (GCS)',
+        category: 'sepsi',
+        categoryLabel: 'Sepsi & Emergenza',
+        subtitle: 'Valutazione dello stato di coscienza (E + V + M = 3–15).',
+        description: 'Scala standard per quantificare la profondità del coma e monitorare l\'evoluzione neurologica (Teasdale & Jennett, 1974).',
+        maxLabel: '/ 15',
+        quickLinks: [
+          { target: 'qsofa', label: '← qSOFA' },
+          { target: 'sofa', label: 'SOFA →' }
+        ],
+        fields: [
+          {
+            id: 'eye',
+            type: 'radio',
+            layout: 'stack',
+            label: 'E — Apertura degli occhi (1–4)',
+            defaultVal: 4,
+            options: [
+              { value: 4, label: 'Spontanea', ptsLabel: '4' },
+              { value: 3, label: 'Allo stimolo verbale', ptsLabel: '3' },
+              { value: 2, label: 'Allo stimolo doloroso', ptsLabel: '2' },
+              { value: 1, label: 'Assente', ptsLabel: '1' }
+            ]
+          },
+          {
+            id: 'verbal',
+            type: 'radio',
+            layout: 'stack',
+            label: 'V — Risposta verbale (1–5)',
+            defaultVal: 5,
+            disabledWhen: 'intubated',
+            options: [
+              { value: 5, label: 'Orientata e appropriata', ptsLabel: '5' },
+              { value: 4, label: 'Confusa / disorientata', ptsLabel: '4' },
+              { value: 3, label: 'Parole inappropriate', ptsLabel: '3' },
+              { value: 2, label: 'Suoni incomprensibili', ptsLabel: '2' },
+              { value: 1, label: 'Assente', ptsLabel: '1' }
+            ]
+          },
+          { id: 'intubated', type: 'bool', label: 'Paziente intubato / non testabile verbalmente (V = 1T)', sub: 'Segnala il suffisso "T" senza falsare la componente verbale', pts: 0 },
+          {
+            id: 'motor',
+            type: 'radio',
+            layout: 'stack',
+            label: 'M — Risposta motoria (1–6)',
+            defaultVal: 6,
+            options: [
+              { value: 6, label: 'Esegue comandi semplici', ptsLabel: '6' },
+              { value: 5, label: 'Localizza lo stimolo doloroso', ptsLabel: '5' },
+              { value: 4, label: 'Flessione normale / retrazione al dolore', ptsLabel: '4' },
+              { value: 3, label: 'Flessione anomala (decorticata)', ptsLabel: '3' },
+              { value: 2, label: 'Estensione (decerebrata)', ptsLabel: '2' },
+              { value: 1, label: 'Assente', ptsLabel: '1' }
+            ]
+          }
+        ],
+        notes: [
+          'Documentare sempre le tre componenti separate (es. E4 V5 M6 = 15), non soltanto la somma totale.',
+          'Nel trauma cranico o alterazione acuta dello stato di coscienza con GCS ≤ 8 valutare con urgenza la protezione delle vie aeree (intubazione).'
+        ],
+        compute(values) {
+          const e = Number(values.eye) || 1;
+          const intub = Boolean(values.intubated);
+          const v = intub ? 1 : (Number(values.verbal) || 1);
+          const m = Number(values.motor) || 1;
+          const total = e + v + m;
+          const vStr = intub ? '1T' : String(v);
+          const notation = `E${e} V${vStr} M${m}`;
+          const sofaCns = total === 15 ? 0 : (total >= 13 ? 1 : (total >= 10 ? 2 : (total >= 6 ? 3 : 4)));
+
+          let level = 'ok', badge = '', action = '';
+          if (total >= 13) {
+            level = total === 15 ? 'ok' : 'warn';
+            badge = total === 15 ? 'Normale (15)' : 'Compromissione lieve';
+            action = total === 15
+              ? 'Paziente vigile, orientato ed esecutore di comandi. Criterio CNS SOFA = 0.'
+              : `Alterazione lieve (${total}/15): in caso di infezione conta come +1 nel qSOFA e +${sofaCns} nel SOFA (SNC). Monitorare l'evoluzione.`;
+          } else if (total >= 9) {
+            level = 'orange'; badge = 'Compromissione moderata';
+            action = `GCS ${total}/15 (moderata): monitoraggio neurologico ravvicinato, escludere cause reversibili (ipoglicemia, intossicazioni, ipossia, lesioni focali) e rivalutare per protezione vie aeree.`;
+          } else {
+            level = 'crit'; badge = 'Severa / Coma (≤ 8)';
+            action = `GCS ${total}/15 (severa): valutare immediatamente la protezione delle vie aeree (intubazione orotracheale), stabilizzazione ABCDE e neuroimaging urgente.`;
+          }
+
+          return {
+            displayTotal: intub ? `${total}T` : String(total),
+            level,
+            badge,
+            stats: [
+              { label: 'Notazione', value: notation },
+              { label: 'SOFA SNC eq.', value: `+${sofaCns} pt` }
+            ],
+            action,
+            activeFactors: [`Occhi: E${e}`, `Verbale: V${vStr}`, `Motoria: M${m}`, `Equivalente SOFA SNC: +${sofaCns}`],
+            extraActions: [
+              { id: 'send-gcs-sofa', label: `Applica al SOFA (+${sofaCns} pt) →`, onClick: () => applyGcsToSofa(sofaCns, notation, total) }
+            ],
+            summaryText: `GCS = ${intub ? total + 'T' : total}/15 (${notation}) — ${badge}. Equivalente SOFA SNC: +${sofaCns}.`
+          };
+        }
+      },
+
+      /* -----------------------------------------------------------------------
+         LOTTO 2 (EPATOLOGIA): Child-Pugh, MELD / MELD-Na
+         ----------------------------------------------------------------------- */
+      {
+        id: 'child_pugh',
+        short: 'Child-Pugh',
+        title: 'Child-Pugh Score (Cirrosi Epatica)',
+        category: 'epato',
+        categoryLabel: 'Epatologia',
+        subtitle: 'Classificazione di gravità A / B / C (5–15 punti).',
+        description: 'Valuta la riserva funzionale e la prognosi nella cirrosi epatica cronica utilizzando 3 parametri di laboratorio e 2 criteri clinici.',
+        maxLabel: '/ 15',
+        quickLinks: [{ target: 'meld', label: 'MELD / MELD-Na →' }],
+        fields: [
+          {
+            id: 'bili',
+            type: 'radio',
+            layout: 'stack',
+            label: 'Bilirubina totale',
+            defaultVal: 1,
+            options: [
+              { value: 1, label: '< 2,0 mg/dL (< 34 µmol/L)', ptsLabel: '+1 pt' },
+              { value: 2, label: '2,0–3,0 mg/dL (34–51 µmol/L)', ptsLabel: '+2 pt' },
+              { value: 3, label: '> 3,0 mg/dL (> 51 µmol/L)', ptsLabel: '+3 pt' }
+            ]
+          },
+          {
+            id: 'alb',
+            type: 'radio',
+            layout: 'stack',
+            label: 'Albumina sierica',
+            defaultVal: 1,
+            options: [
+              { value: 1, label: '> 3,5 g/dL (> 35 g/L)', ptsLabel: '+1 pt' },
+              { value: 2, label: '2,8–3,5 g/dL (28–35 g/L)', ptsLabel: '+2 pt' },
+              { value: 3, label: '< 2,8 g/dL (< 28 g/L)', ptsLabel: '+3 pt' }
+            ]
+          },
+          {
+            id: 'inr',
+            type: 'radio',
+            layout: 'stack',
+            label: 'INR (o prolungamento PT)',
+            defaultVal: 1,
+            options: [
+              { value: 1, label: '< 1,7', sub: 'PT prolungato < 4 secondi', ptsLabel: '+1 pt' },
+              { value: 2, label: '1,7–2,3', sub: 'PT prolungato 4–6 secondi', ptsLabel: '+2 pt' },
+              { value: 3, label: '> 2,3', sub: 'PT prolungato > 6 secondi', ptsLabel: '+3 pt' }
+            ]
+          },
+          {
+            id: 'ascites',
+            type: 'radio',
+            layout: 'stack',
+            label: 'Ascite',
+            defaultVal: 1,
+            options: [
+              { value: 1, label: 'Assente', ptsLabel: '+1 pt' },
+              { value: 2, label: 'Lieve', sub: 'Facilmente controllata da diuretici', ptsLabel: '+2 pt' },
+              { value: 3, label: 'Moderata-severa / refrattaria', sub: 'Scarsamente responsiva a diuretici', ptsLabel: '+3 pt' }
+            ]
+          },
+          {
+            id: 'enceph',
+            type: 'radio',
+            layout: 'stack',
+            label: 'Encefalopatia epatica (West Haven)',
+            defaultVal: 1,
+            options: [
+              { value: 1, label: 'Assente', ptsLabel: '+1 pt' },
+              { value: 2, label: 'Grado 1–2', sub: 'Lieve-moderata, controllata da terapia', ptsLabel: '+2 pt' },
+              { value: 3, label: 'Grado 3–4', sub: 'Severa / sopore-coma', ptsLabel: '+3 pt' }
+            ]
+          }
+        ],
+        notes: [
+          'La classe Child-Pugh B/C è un parametro chiave anche per il dosaggio o la controindicazione di numerosi farmaci (inclusi i DOAC — verifica nella scheda Farmaci).',
+          'Nota per colangite biliare primitiva (PBC) / colestasi: in letteratura si usano talvolta soglie di bilirubina più alte (< 4 / 4–10 / > 10 mg/dL).'
+        ],
+        compute(values) {
+          const b = Number(values.bili) || 1;
+          const a = Number(values.alb) || 1;
+          const i = Number(values.inr) || 1;
+          const as = Number(values.ascites) || 1;
+          const en = Number(values.enceph) || 1;
+          const total = b + a + i + as + en;
+
+          let cls = 'A', level = 'ok', s1 = '~100%', s2 = '~85%', action = '';
+          if (total <= 6) {
+            cls = 'A'; level = 'ok'; s1 = '~100%'; s2 = '~85%';
+            action = 'Cirrosi ben compensata (Classe A): proseguire sorveglianza ecografica (HCC), screening varici e trattamento della causa eziologica.';
+          } else if (total <= 9) {
+            cls = 'B'; level = 'orange'; s1 = '~80%'; s2 = '~60%';
+            action = 'Compromissione funzionale significativa (Classe B): adeguare posologia/controindicazioni farmacologiche, gestire ascite ed encefalopatia e valutare inquadramento trapiantologico (con MELD-Na).';
+          } else {
+            cls = 'C'; level = 'crit'; s1 = '~45%'; s2 = '~35%';
+            action = 'Cirrosi scompensata (Classe C): elevata mortalità e rischio perioperatorio. Indicazione a valutazione specialistica e centro trapianti (se candidabile), revisione rigorosa di tutti i farmaci.';
+          }
+
+          return {
+            displayTotal: String(total),
+            level,
+            badge: `Child-Pugh ${cls}`,
+            stats: [
+              { label: 'Sopravv. 1 anno', value: s1 },
+              { label: 'Sopravv. 2 anni', value: s2 }
+            ],
+            action,
+            activeFactors: [`Bilirubina: +${b}`, `Albumina: +${a}`, `INR: +${i}`, `Ascite: +${as}`, `Encefalopatia: +${en}`],
+            summaryText: `Child-Pugh = ${total}/15 — Classe ${cls} (sopravvivenza stimata 1 anno ${s1}, 2 anni ${s2}).`
+          };
+        }
+      },
+
+      {
+        id: 'meld',
+        short: 'MELD / MELD-Na',
+        title: 'MELD & MELD-Na (UNOS/OPTN 2016)',
+        category: 'epato',
+        categoryLabel: 'Epatologia',
+        subtitle: 'Mortalità a 3 mesi nell\'epatopatia cronica avanzata.',
+        description: 'Calcola contemporaneamente MELD originale e MELD-Na corretto per iponatriemia (pazienti ≥ 12 anni), applicando automaticamente i limiti ufficiali UNOS/OPTN.',
+        maxLabel: '/ 40',
+        quickLinks: [{ target: 'child_pugh', label: '← Child-Pugh' }],
+        fields: [
+          { id: 'bili', type: 'number', label: 'Bilirubina totale (mg/dL)', sub: 'Valori < 1,0 mg/dL vengono posti a 1,0 nel calcolo', unit: 'mg/dL', min: 0.1, max: 60, step: '0.1', defaultVal: 1.8 },
+          { id: 'inr', type: 'number', label: 'INR', sub: 'Valori < 1,0 vengono posti a 1,0 nel calcolo', unit: '', min: 0.5, max: 15, step: '0.05', defaultVal: 1.3 },
+          { id: 'cr', type: 'number', label: 'Creatinina sierica (mg/dL)', sub: 'Limiti UNOS MELD-Na: minimo 1,0 e massimo 4,0 mg/dL', unit: 'mg/dL', min: 0.1, max: 15, step: '0.1', defaultVal: 1.1 },
+          { id: 'dialysis', type: 'bool', label: 'Dialisi ≥ 2 volte nell\'ultima settimana (o CVVHD ≥ 24 h)', sub: 'Imposta automaticamente la creatinina effettiva a 4,0 mg/dL', pts: 0 },
+          { id: 'na', type: 'number', label: 'Sodio sierico (mmol/L o mEq/L)', sub: 'Applicato se MELD > 11 (limiti UNOS: 125–137 mmol/L)', unit: 'mmol/L', min: 100, max: 170, step: '1', defaultVal: 134 }
+        ],
+        notes: [
+          'Formula MELD(i) = 10 × [0,957 ln(Cr) + 0,378 ln(Bili) + 1,120 ln(INR) + 0,643], arrotondato all\'intero (range 6–40).',
+          'Se MELD(i) > 11: MELD-Na = MELD(i) + 1,32 × (137 − Na) − [0,033 × MELD(i) × (137 − Na)], con Na limitato tra 125 e 137 mmol/L.',
+          'Nota: nella pratica trapiantologica USA dal 2023 è stata introdotta anche la variante MELD 3.0 (che include albumina, sesso e tetto creatinina 3,0 mg/dL); in Europa Eurotransplant adotta inoltre varianti dedicate (reMELD-Na).'
+        ],
+        compute(values) {
+          const bili = parseNumInput(values.bili);
+          const inr = parseNumInput(values.inr);
+          const cr = parseNumInput(values.cr);
+          const na = parseNumInput(values.na);
+          const dialysis = Boolean(values.dialysis);
+
+          if (!Number.isFinite(bili) || bili <= 0 || !Number.isFinite(inr) || inr <= 0 || (!dialysis && (!Number.isFinite(cr) || cr <= 0))) {
+            return {
+              displayTotal: '—',
+              level: 'info',
+              badge: 'Dati incompleti',
+              stats: [
+                { label: 'MELD originale', value: '—' },
+                { label: 'Mort. 3 mesi', value: '—' }
+              ],
+              action: 'Inserisci valori numerici positivi per bilirubina, INR e creatinina (oppure seleziona dialisi).',
+              activeFactors: ['In attesa dei valori di laboratorio'],
+              summaryText: 'MELD / MELD-Na: dati incompleti.'
+            };
+          }
+
+          const biliEff = Math.max(1.0, bili);
+          const inrEff = Math.max(1.0, inr);
+          const crEff = dialysis ? 4.0 : Math.min(4.0, Math.max(1.0, cr));
+
+          const meldRaw = 10 * (0.957 * Math.log(crEff) + 0.378 * Math.log(biliEff) + 1.120 * Math.log(inrEff) + 0.643);
+          const meldOrig = Math.max(6, Math.min(40, Math.round(meldRaw)));
+
+          const naValid = Number.isFinite(na) && na > 0;
+          const naEff = naValid ? Math.min(137, Math.max(125, na)) : 137;
+
+          let meldNa = meldOrig;
+          if (meldOrig > 11 && naValid) {
+            const rawNa = meldOrig + 1.32 * (137 - naEff) - (0.033 * meldOrig * (137 - naEff));
+            meldNa = Math.max(6, Math.min(40, Math.round(rawNa)));
+          }
+
+          let mort = '1,9%', level = 'ok', badge = 'Basso (≤ 9)';
+          if (meldNa <= 9) { mort = '1,9%'; level = 'ok'; badge = 'Rischio contenuto'; }
+          else if (meldNa <= 19) { mort = '6,0%'; level = 'warn'; badge = 'Moderato (10–19)'; }
+          else if (meldNa <= 29) { mort = '19,6%'; level = 'orange'; badge = 'Alto (20–29)'; }
+          else if (meldNa <= 39) { mort = '52,6%'; level = 'crit'; badge = 'Molto alto (30–39)'; }
+          else { mort = '71,3%'; level = 'crit'; badge = 'Critico (40)'; }
+
+          const factors = [
+            `Bili eff.: ${biliEff.toFixed(2).replace('.', ',')} mg/dL`,
+            `INR eff.: ${inrEff.toFixed(2).replace('.', ',')}`,
+            `Cr eff.: ${crEff.toFixed(2).replace('.', ',')} mg/dL${dialysis ? ' (dialisi)' : ''}`,
+            meldOrig > 11 && naValid
+              ? `Na eff.: ${naEff} mmol/L`
+              : (meldOrig <= 11 ? 'Na non applicato (MELD ≤ 11)' : 'Na mancante (usato 137)')
+          ];
+
+          const action = meldNa >= 15
+            ? `MELD-Na = ${meldNa} (MELD originale ${meldOrig}): mortalità stimata a 3 mesi ~${mort} in pazienti ospedalizzati. In assenza di controindicazioni, considerare invio/valutazione presso centro trapianti di fegato.`
+            : `MELD-Na = ${meldNa} (MELD originale ${meldOrig}): mortalità stimata a 3 mesi ~${mort}. Rivalutare periodicamente lo score al variare degli esami o in caso di scompenso.`;
+
+          return {
+            displayTotal: String(meldNa),
+            level,
+            badge,
+            stats: [
+              { label: 'MELD originale', value: String(meldOrig) },
+              { label: 'Mort. 3 mesi*', value: mort }
+            ],
+            action,
+            activeFactors: factors,
+            summaryText: `MELD-Na = ${meldNa}/40 (MELD orig. ${meldOrig}, mortalità 3 mesi stimata ${mort}). Parametri effettivi: ${factors.join(', ')}.`
+          };
+        }
+      }
+    ];
+
+    /* =========================================================================
+       3. STATO APPLICAZIONE & INIZIALIZZAZIONE VALORI
+       ========================================================================= */
+    const state = {
+      category: 'all',
+      search: '',
+      activeScoreId: 'pesi',
+      values: {}
+    };
+
+    SCORES_REGISTRY.forEach((score) => {
+      state.values[score.id] = {};
+      score.fields.forEach((f) => {
+        if (f.type === 'number' || f.type === 'radio') state.values[score.id][f.id] = f.defaultVal;
+        else state.values[score.id][f.id] = false;
+      });
+    });
+
+    function applyGcsToSofa(sofaCnsVal, notation, totalGcs) {
+      state.values.sofa.cns = sofaCnsVal;
+      if (state.category !== 'all' && state.category !== 'sepsi') {
+        state.category = 'sepsi';
+        renderCategoryChips();
+      }
+      selectScore('sofa');
+      showToast(`GCS ${totalGcs} (${notation}) applicato a SOFA SNC (+${sofaCnsVal} pt)!`);
+    }
+
+    /* =========================================================================
+       4. RENDERING INTERFACCIA
+       ========================================================================= */
+    function renderCategoryChips() {
+      const wrap = document.getElementById('category-chips');
+      wrap.innerHTML = CATEGORIES.map((c) => {
+        const count = c.id === 'all'
+          ? SCORES_REGISTRY.length
+          : SCORES_REGISTRY.filter((s) => s.category === c.id).length;
+        return `
+          <button type="button" class="chip ${state.category === c.id ? 'active' : ''}" data-cat="${c.id}">
+            ${escapeHtml(c.label)} (${count})
+          </button>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.category = btn.dataset.cat;
+          renderCategoryChips();
+          renderScoreTabs();
+        });
+      });
+    }
+
+    function renderScoreTabs() {
+      const wrap = document.getElementById('score-tabs');
+      const q = state.search.trim().toLowerCase();
+
+      const filtered = SCORES_REGISTRY.filter((s) => {
+        const okCat = state.category === 'all' || s.category === state.category;
+        const okQ = !q ||
+          s.short.toLowerCase().includes(q) ||
+          s.title.toLowerCase().includes(q) ||
+          s.subtitle.toLowerCase().includes(q) ||
+          s.categoryLabel.toLowerCase().includes(q);
+        return okCat && okQ;
+      });
+
+      if (filtered.length === 0) {
+        wrap.innerHTML = '<div style="font-size:12.5px; color:var(--text-muted); padding:8px;">Nessuno score trovato per la ricerca.</div>';
+        return;
+      }
+
+      wrap.innerHTML = filtered.map((s) => `
+        <button type="button" class="score-tab ${s.id === state.activeScoreId ? 'active' : ''}" data-score-id="${s.id}">
+          <span class="score-tab-cat">${escapeHtml(s.categoryLabel)}</span>
+          <span class="score-tab-name">${escapeHtml(s.short)}</span>
+          <span class="score-tab-desc">${escapeHtml(s.subtitle)}</span>
+        </button>
+      `).join('');
+
+      wrap.querySelectorAll('[data-score-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectScore(btn.dataset.scoreId);
+        });
+      });
+    }
+
+    function selectScore(scoreId) {
+      if (!SCORES_REGISTRY.some((s) => s.id === scoreId)) return;
+      state.activeScoreId = scoreId;
+      renderScoreTabs();
+      renderActiveCalculator();
+      const card = document.getElementById('calculator-card');
+      if (card && window.innerWidth < 840) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function renderActiveCalculator() {
+      const score = SCORES_REGISTRY.find((s) => s.id === state.activeScoreId);
+      const container = document.getElementById('calculator-card');
+      if (!score || !container) return;
+
+      const vals = state.values[score.id];
+
+      const fieldsHtml = score.fields.map((f) => {
+        if (f.type === 'number') {
+          return `
+            <div class="criterion-number">
+              <div>
+                <div class="crit-label">${escapeHtml(f.label)}</div>
+                <span class="crit-sub">${escapeHtml(f.sub || '')}</span>
+              </div>
+              <div class="num-input-group">
+                <input id="inp-${f.id}" class="num-input" type="number" inputmode="decimal"
+                  step="${escapeHtml(f.step || 'any')}" min="${f.min}" max="${f.max}"
+                  value="${escapeHtml(vals[f.id] ?? '')}" data-num-field="${f.id}" />
+                ${f.unit ? `<span style="font-size:12px; font-weight:700; color:var(--text-muted);">${escapeHtml(f.unit)}</span>` : ''}
+              </div>
+            </div>
+          `;
+        }
+
+        if (f.type === 'radio') {
+          const isStack = f.layout === 'stack';
+          const isDisabled = f.disabledWhen && Boolean(vals[f.disabledWhen]);
+          return `
+            <div class="criterion-radio ${isDisabled ? 'disabled' : ''}" data-radio-wrap="${f.id}">
+              <div class="crit-label">${escapeHtml(f.label)}</div>
+              <div class="${isStack ? 'radio-stack' : 'radio-grid'}">
+                ${f.options.map((opt) => {
+                  const selected = Number(vals[f.id]) === opt.value;
+                  if (isStack) {
+                    return `
+                      <button type="button" class="radio-btn radio-row-btn ${selected ? 'selected' : ''}"
+                        data-radio-field="${f.id}" data-radio-val="${opt.value}">
+                        <span class="r-text">
+                          <span>${escapeHtml(opt.label)}</span>
+                          ${opt.sub ? `<span class="r-sub">${escapeHtml(opt.sub)}</span>` : ''}
+                        </span>
+                        <span class="rpts">${escapeHtml(opt.ptsLabel)}</span>
+                      </button>
+                    `;
+                  }
+                  return `
+                    <button type="button" class="radio-btn ${selected ? 'selected' : ''}"
+                      data-radio-field="${f.id}" data-radio-val="${opt.value}">
+                      ${escapeHtml(opt.label)}
+                      <span class="rpts">${escapeHtml(opt.ptsLabel)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        const checked = Boolean(vals[f.id]);
+        const ptsBadge = f.pts > 0 ? `+${formatNumIT(f.pts)}` : 'Info';
+        return `
+          <label class="criterion-toggle ${checked ? 'selected' : ''}" data-wrap-field="${f.id}">
+            <div class="criterion-left">
+              <input type="checkbox" ${checked ? 'checked' : ''} data-bool-field="${f.id}" />
+              <div>
+                <span class="crit-label">${escapeHtml(f.label)}</span>
+                ${f.sub ? `<span class="crit-sub">${escapeHtml(f.sub)}</span>` : ''}
+              </div>
+            </div>
+            <span class="crit-pts">${ptsBadge}</span>
+          </label>
+        `;
+      }).join('');
+
+      const quickLinksHtml = (score.quickLinks || []).map((lnk) => `
+        <button type="button" class="btn btn-sm" data-goto="${lnk.target}">${escapeHtml(lnk.label)}</button>
+      `).join('');
+
+      const notesHtml = (score.notes || []).map((n) => `<li>${escapeHtml(n)}</li>`).join('');
+
+      container.innerHTML = `
+        <div class="score-head">
+          <div>
+            <span class="pill" style="margin-bottom:6px;">${escapeHtml(score.categoryLabel)}</span>
+            <h2>${escapeHtml(score.title)}</h2>
+            <p>${escapeHtml(score.description)}</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${quickLinksHtml}
+            <button type="button" id="btn-reset-score" class="btn btn-sm">Azzera</button>
+          </div>
+        </div>
+
+        <div class="calc-grid">
+          <div class="criteria-list">${fieldsHtml}</div>
+
+          <div class="result-sticky">
+            <div id="result-box" class="result-box"></div>
+            <div id="extra-actions-row" class="actions-row hidden"></div>
+            <div class="sub-card">
+              <h3>Fattori / parametri attivi</h3>
+              <div id="active-factors-list" class="factors-pills"></div>
+            </div>
+            <div class="actions-row">
+              <button type="button" id="btn-copy-summary" class="btn btn-primary" style="flex:1;">
+                Copia riassunto clinico
+              </button>
+            </div>
+            ${notesHtml ? `<div class="sub-card"><h3>Note cliniche</h3><ul>${notesHtml}</ul></div>` : ''}
+          </div>
+        </div>
+      `;
+
+      // Boolean checkboxes
+      container.querySelectorAll('[data-bool-field]').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          const id = e.target.dataset.boolField;
+          vals[id] = e.target.checked;
+          const wrap = container.querySelector(`[data-wrap-field="${id}"]`);
+          if (wrap) wrap.classList.toggle('selected', e.target.checked);
+
+          // Aggiorna eventuali blocchi radio dipendenti (es. GCS intubato -> disabilita verbale)
+          score.fields.forEach((f) => {
+            if (f.disabledWhen === id) {
+              const rWrap = container.querySelector(`[data-radio-wrap="${f.id}"]`);
+              if (rWrap) rWrap.classList.toggle('disabled', e.target.checked);
+            }
+          });
+
+          updateResultPanel(score);
+        });
+      });
+
+      // Numeric inputs
+      container.querySelectorAll('[data-num-field]').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          vals[e.target.dataset.numField] = e.target.value;
+          updateResultPanel(score);
+        });
+      });
+
+      // Radio buttons
+      container.querySelectorAll('[data-radio-field]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.radioField;
+          const v = Number(btn.dataset.radioVal);
+          vals[id] = v;
+          container.querySelectorAll(`[data-radio-field="${id}"]`).forEach((b) => {
+            b.classList.toggle('selected', Number(b.dataset.radioVal) === v);
+          });
+          updateResultPanel(score);
+        });
+      });
+
+      // Quick jump links
+      container.querySelectorAll('[data-goto]').forEach((btn) => {
+        btn.addEventListener('click', () => selectScore(btn.dataset.goto));
+      });
+
+      // Reset
+      container.querySelector('#btn-reset-score').addEventListener('click', () => {
+        score.fields.forEach((f) => {
+          vals[f.id] = (f.type === 'number' || f.type === 'radio') ? f.defaultVal : false;
+        });
+        renderActiveCalculator();
+        showToast(`${score.short} azzerato.`);
+      });
+
+      // Copy summary
+      container.querySelector('#btn-copy-summary').addEventListener('click', () => {
+        const res = score.compute(vals);
+        copyTextSafe(res.summaryText);
+      });
+
+      updateResultPanel(score);
+    }
+
+    function updateResultPanel(score) {
+      const vals = state.values[score.id];
+      const res = score.compute(vals);
+
+      const box = document.getElementById('result-box');
+      if (box) {
+        box.className = `result-box lvl-${res.level}`;
+        box.innerHTML = `
+          <div class="result-top">
+            <div>
+              <div class="result-score-label">Punteggio ${escapeHtml(score.short)}</div>
+              <div class="result-score-num">
+                ${escapeHtml(res.displayTotal)}
+                <span class="result-score-max">${escapeHtml(score.maxLabel)}</span>
+              </div>
+            </div>
+            <span class="result-badge">${escapeHtml(res.badge)}</span>
+          </div>
+          <div class="result-stat-grid">
+            ${res.stats.map((st) => `
+              <div class="result-stat">
+                <div class="result-stat-lbl">${escapeHtml(st.label)}</div>
+                <div class="result-stat-val">${escapeHtml(st.value)}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="result-action">${escapeHtml(res.action)}</div>
+        `;
+      }
+
+      const extraRow = document.getElementById('extra-actions-row');
+      if (extraRow) {
+        if (res.extraActions && res.extraActions.length) {
+          extraRow.classList.remove('hidden');
+          extraRow.innerHTML = res.extraActions
+            .map((a) => `<button type="button" class="btn" style="flex:1;" id="${escapeHtml(a.id)}">${escapeHtml(a.label)}</button>`)
+            .join('');
+          res.extraActions.forEach((a) => {
+            const el = document.getElementById(a.id);
+            if (el) el.addEventListener('click', a.onClick);
+          });
+        } else {
+          extraRow.classList.add('hidden');
+          extraRow.innerHTML = '';
+        }
+      }
+
+      const fList = document.getElementById('active-factors-list');
+      if (fList) {
+        fList.innerHTML = res.activeFactors
+          .map((txt) => `<span class="factor-pill">${escapeHtml(txt)}</span>`)
+          .join('');
+      }
+    }
+
+    /* =========================================================================
+       5. TEMA & AVVIO
+       ========================================================================= */
+    function initThemeToggle() {
+      const btn = document.getElementById('btn-theme');
+      if (!btn) return;
+      try {
+        const saved = localStorage.getItem('scores_theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (err) {}
+
+      btn.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('scores_theme', next); } catch (err) {}
+      });
+    }
+
+    (function init() {
+      try {
+        if (window.location.search.includes('from=app')) {
+          document.getElementById('back-to-app').classList.remove('hidden');
+        }
+        document.getElementById('score-count-badge').textContent = `${SCORES_REGISTRY.length} Score`;
+        document.getElementById('score-search').addEventListener('input', (e) => {
+          state.search = e.target.value;
+          renderScoreTabs();
+        });
+        initThemeToggle();
+        renderCategoryChips();
+        renderScoreTabs();
+        renderActiveCalculator();
+      } catch (err) {
+        const card = document.getElementById('calculator-card');
+        if (card) card.textContent = 'Errore durante l\'inizializzazione: ' + (err.message || err);
+      }
+    })();
+  </script>
+</body>
+</html>
