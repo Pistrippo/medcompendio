@@ -2,8 +2,10 @@
  * REGISTRO CENTRALE DEI MODULI / STRUMENTI
  */
 import { ecgSimulatorTool } from './ecg_simulator.js';
+import { clinicalScoresTool } from './clinical_scores.js';
 
 export const TOOLS_REGISTRY = [
+  clinicalScoresTool,
   ecgSimulatorTool
 ];
 
