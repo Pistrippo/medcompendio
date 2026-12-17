@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medplus-shell-v8';
+const CACHE_NAME = 'medplus-shell-v9';
 const APP_SHELL = [
   './',
   './index.html',
@@ -18,7 +18,9 @@ const APP_SHELL = [
   './js/modules/tools/ecg_simulator.js',
   './tools/ecg-lab.html',
   './js/modules/tools/clinical_scores.js',
-  './tools/score-clinici.html'
+  './tools/score-clinici.html',
+  './js/modules/tools/ecografia.js',
+  './tools/ecografia.html'
 ];
 
 self.addEventListener('install', (event) => {
@@ -59,4 +61,3 @@ self.addEventListener('fetch', (event) => {
       .catch(() => caches.match(req, { ignoreSearch: true }))
   );
 });
-
