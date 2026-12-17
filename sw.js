@@ -14,7 +14,7 @@ const APP_SHELL = [
   './js/modules/editor.js',
   './js/modules/settings.js',
   './js/modules/tools/registry.js',
-  './js/modules/tools/template_tool.js'
+  './js/modules/tools/template_tool.js',
   './js/modules/tools/ecg_simulator.js',
   './tools/ecg-lab.html'
 ];
@@ -54,6 +54,6 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(req))
+      .catch(() => caches.match(req, { ignoreSearch: true }))
   );
 });
