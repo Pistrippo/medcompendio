@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medcompendio-shell-v7';
+const CACHE_NAME = 'medplus-shell-v8';
 const APP_SHELL = [
   './',
   './index.html',
@@ -59,3 +59,4 @@ self.addEventListener('fetch', (event) => {
       .catch(() => caches.match(req, { ignoreSearch: true }))
   );
 });
+
