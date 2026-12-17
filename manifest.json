@@ -1,7 +1,7 @@
 {
   "name": "MedPlus",
   "short_name": "MedPlus",
-  "description": "Consultazione offline e aggiornamento rapido di Compendio di Medicina Clinica e Farmaci.",
+  "description": "MedPlus — Compendio di Medicina Clinica, Farmaci, ECG e Score clinici offline.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f8fafc",
