@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medcompendio-shell-v5';
+const CACHE_NAME = 'medcompendio-shell-v7';
 const APP_SHELL = [
   './',
   './index.html',
@@ -16,7 +16,9 @@ const APP_SHELL = [
   './js/modules/tools/registry.js',
   './js/modules/tools/template_tool.js',
   './js/modules/tools/ecg_simulator.js',
-  './tools/ecg-lab.html'
+  './tools/ecg-lab.html',
+  './js/modules/tools/clinical_scores.js',
+  './tools/score-clinici.html'
 ];
 
 self.addEventListener('install', (event) => {
