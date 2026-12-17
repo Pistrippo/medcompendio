@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medcompendio-shell-v3';
+const CACHE_NAME = 'medcompendio-shell-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -15,6 +15,8 @@ const APP_SHELL = [
   './js/modules/settings.js',
   './js/modules/tools/registry.js',
   './js/modules/tools/template_tool.js'
+    './js/modules/tools/ecg_simulator.js',
+  './tools/ecg-lab.html'
 ];
 
 self.addEventListener('install', (event) => {
