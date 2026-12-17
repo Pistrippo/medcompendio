@@ -8,8 +8,13 @@ import { templateTool } from './template_tool.js';
 
 export const TOOLS_REGISTRY = [
   templateTool
-  // Esempio futuro:
-  // , mioNuovoCalcolatore
+  import { templateTool } from './template_tool.js';
+import { ecgSimulatorTool } from './ecg_simulator.js';
+
+export const TOOLS_REGISTRY = [
+  ecgSimulatorTool,
+  templateTool
+];
 ];
 
 export function renderToolsHub(container, ctx) {
