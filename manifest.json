@@ -1,6 +1,6 @@
 {
-  "name": "Compendio & Farmaci",
-  "short_name": "MedCompendio",
+  "name": "MedPlus",
+  "short_name": "MedPlus",
   "description": "Consultazione offline e aggiornamento rapido di Compendio di Medicina Clinica e Farmaci.",
   "start_url": "./index.html",
   "display": "standalone",
