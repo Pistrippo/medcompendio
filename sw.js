@@ -15,7 +15,7 @@ const APP_SHELL = [
   './js/modules/settings.js',
   './js/modules/tools/registry.js',
   './js/modules/tools/template_tool.js'
-    './js/modules/tools/ecg_simulator.js',
+  './js/modules/tools/ecg_simulator.js',
   './tools/ecg-lab.html'
 ];
 
