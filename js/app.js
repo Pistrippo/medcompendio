@@ -109,13 +109,13 @@ function switchTab(tab) {
   });
 
   const titles = {
-    compendio: 'Compendio Clinico',
+    compendio: 'MedPlus',
     farmaci: 'Farmaci',
     editor: 'Aggiungi Testo',
     tools: 'Strumenti & Plugin',
     settings: 'Impostazioni'
   };
-  topbarTitle.textContent = titles[tab] || 'Compendio';
+  topbarTitle.textContent = titles[tab] || 'MedPlus';
   renderCurrentView();
 }
 
