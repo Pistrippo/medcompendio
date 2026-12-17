@@ -1,20 +1,10 @@
 /**
  * REGISTRO CENTRALE DEI MODULI / STRUMENTI
- * Per attivare un nuovo calcolatore clinico o una nuova funzione:
- * 1. Importa il modulo qui sotto
- * 2. Aggiungilo all'array TOOLS_REGISTRY
  */
-import { templateTool } from './template_tool.js';
-
-export const TOOLS_REGISTRY = [
-  templateTool
-  import { templateTool } from './template_tool.js';
 import { ecgSimulatorTool } from './ecg_simulator.js';
 
 export const TOOLS_REGISTRY = [
-  ecgSimulatorTool,
-  templateTool
-];
+  ecgSimulatorTool
 ];
 
 export function renderToolsHub(container, ctx) {
