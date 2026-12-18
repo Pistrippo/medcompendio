@@ -1,15 +1,15 @@
 /**
- * Modulo launcher per SonoSim Pro — Simulatore di Ecografia (36 quadri, 100% offline).
+ * Modulo launcher per simulatore di Ecografia (36 quadri, 100% offline).
  */
 export const ecografiaTool = {
   id: 'ecografia',
   category: 'Imaging & Diagnostica',
-  title: 'Ecografia (SonoSim Pro)',
+  title: 'Ecografia',
   description: '36 quadri interattivi (Collo, Torace, Cuore, Addome) con Color Doppler, M-Mode, Calibro e Quiz cieco offline.',
   render(slot) {
     slot.innerHTML = `
       <article class="card" style="margin-top: 12px;">
-        <h3 style="margin: 0 0 6px;">SonoSim Pro — Workstation Ecografica</h3>
+        <h3 style="margin: 0 0 6px;">Workstation Ecografica</h3>
         <p class="section-meta" style="margin: 0 0 12px;">
           <strong>Collo (7)</strong> • <strong>Torace / LUS (7)</strong> • <strong>Cuore / FOCUS (6)</strong> • <strong>Addome &amp; E-FAST (16)</strong>.<br />
           Include sonda lineare, settoriale e convex, pad Pan/Tilt, compressione, Color Doppler, M-Mode, calibro e Quiz cieco offline.
@@ -25,7 +25,7 @@ export const ecografiaTool = {
         <div id="eco-embed-box" style="display: none; margin-top: 12px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border);">
           <iframe
             id="eco-embed-frame"
-            title="SonoSim Pro — Ecografia"
+            title="Ecografia"
             style="width: 100%; height: 74vh; border: 0; display: block; background: #05080d;"
           ></iframe>
         </div>
@@ -46,4 +46,3 @@ export const ecografiaTool = {
     });
   }
 };
-
