@@ -1,7 +1,7 @@
 /**
- * Service Worker MedPlus — Cache offline completa (v9 con Ecografia).
+ * Service Worker MedPlus — Cache offline completa (v10 anti-cache HTTP stantia).
  */
-const CACHE_NAME = 'medplus-shell-v9';
+const CACHE_NAME = 'medplus-shell-v10';
 const APP_SHELL = [
   './',
   './index.html',
@@ -28,7 +28,16 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        APP_SHELL.map((url) =>
+          fetch(url, { cache: 'reload' }).then((res) => {
+            if (!res.ok) throw new Error(`Precache fallito per ${url}: ${res.status}`);
+            return cache.put(url, res);
+          })
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -53,7 +62,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    fetch(req)
+    fetch(req.url, { cache: 'no-cache' })
       .then((response) => {
         if (response && response.status === 200) {
           const copy = response.clone();
@@ -61,6 +70,10 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(req, { ignoreSearch: true }))
+      .catch(() =>
+        caches.match(req, { ignoreSearch: true }).then(
+          (cached) => cached || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)
+        )
+      )
   );
 });
