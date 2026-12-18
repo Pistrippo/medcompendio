@@ -1,20 +1,21 @@
 /**
- * Modulo launcher per Score Clinici (13 score offline: TEV/EP, FA, Sepsi/Emergenza, Epatologia).
+ * Modulo launcher per Score Clinici (18 score offline: TEV/EP, FA, Sepsi, Epato-Gastro/Chirurgia, Nefrologia).
  */
 export const clinicalScoresTool = {
   id: 'score-clinici',
   category: 'Score & Calcolatori',
-  title: 'Score Clinici (13 Score Offline)',
-  description: 'PESI, sPESI, Wells EP, Revised Geneva, PERC, YEARS, CHA₂DS₂-VA, HAS-BLED, qSOFA, SOFA, GCS, Child-Pugh e MELD-Na.',
+  title: 'Score Clinici',
+  description: 'PESI, sPESI, Wells EP, Geneva, PERC, YEARS, CHA₂DS₂-VA, HAS-BLED, qSOFA, SOFA, GCS, Child-Pugh, MELD-Na, BISAP, TG18, Alvarado ed eGFR.',
   render(slot) {
     slot.innerHTML = `
       <article class="card" style="margin-top: 12px;">
-        <h3 style="margin: 0 0 6px;">Score Clinici — 13 Strumenti Offline</h3>
+        <h3 style="margin: 0 0 6px;">Score Clinici</h3>
         <p class="section-meta" style="margin: 0 0 12px;">
           <strong>EP / TEV:</strong> PESI, sPESI, Wells EP, Revised Geneva, PERC, YEARS.<br />
           <strong>FA:</strong> CHA₂DS₂-VA, HAS-BLED.<br />
           <strong>Sepsi &amp; Emergenza:</strong> qSOFA, SOFA, GCS.<br />
-          <strong>Epatologia:</strong> Child-Pugh, MELD / MELD-Na.
+          <strong>Epato-Gastro &amp; Chirurgia:</strong> Child-Pugh, MELD-Na, BISAP, TG18 Colangite, TG18 Colecistite, Alvarado.<br />
+          <strong>Nefrologia:</strong> eGFR (CKD-EPI 2021) + CrCl Cockcroft-Gault.
         </p>
         <div style="display: flex; flex-wrap: wrap; gap: 8px;">
           <a href="./tools/score-clinici.html?from=app" class="btn btn-primary" style="text-decoration: none; text-align: center;">
