@@ -1,3 +1,6 @@
+/**
+ * Service Worker MedPlus — Cache offline completa (v9 con Ecografia).
+ */
 const CACHE_NAME = 'medplus-shell-v9';
 const APP_SHELL = [
   './',
