@@ -3,12 +3,17 @@
  */
 import { ecgSimulatorTool } from './ecg_simulator.js';
 import { clinicalScoresTool } from './clinical_scores.js';
+import { ecografiaTool } from './ecografia.js';
 
 export const TOOLS_REGISTRY = [
+  ecografiaTool,
   clinicalScoresTool,
   ecgSimulatorTool
 ];
 
+/**
+ * Renderizza l'hub degli strumenti e collega l'apertura del modulo selezionato.
+ */
 export function renderToolsHub(container, ctx) {
   const cards = TOOLS_REGISTRY.map(
     (tool) => `
@@ -21,7 +26,7 @@ export function renderToolsHub(container, ctx) {
 
   container.innerHTML = `
     <div class="notice-banner">
-      <span>Sezione predisposta a plugin: aggiungi nuovi file in <code>www/js/modules/tools/</code> e registrali in <code>registry.js</code>.</span>
+      <span>Sezione predisposta a plugin: aggiungi nuovi file in <code>js/modules/tools/</code> e registrali in <code>registry.js</code>.</span>
     </div>
     <div class="tools-grid">${cards}</div>
     <div id="active-tool-slot"></div>
