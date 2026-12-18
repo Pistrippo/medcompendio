@@ -4,7 +4,7 @@
 export const ecgSimulatorTool = {
   id: 'ecg-lab-ultra',
   category: 'Cardiologia',
-  title: 'Simulatore ECG (12 Deriv. & QTc)',
+  title: 'Simulatore ECG',
   description: '32 tracciati clinici sincronizzati col cuore anatomico, vista 12 derivazioni, calibro e calcolatore QTc offline.',
   render(slot) {
     slot.innerHTML = `
