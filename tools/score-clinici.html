@@ -529,6 +529,31 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
     }
+    .radio-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .criterion-group-title {
+      margin-top: 6px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: var(--primary-soft-text);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .criterion-group-title span {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      opacity: 0.9;
+    }
     .radio-stack {
       display: flex;
       flex-direction: column;
@@ -803,9 +828,9 @@
         <div>
           <h1 class="brand-title">
             Score Clinici
-            <span id="score-count-badge" class="pill">13 Score</span>
+            <span id="score-count-badge" class="pill">18 Score</span>
           </h1>
-          <p class="brand-sub">Cardiologia • TEV / EP • Sepsi &amp; Emergenza • Epatologia — 100% offline</p>
+          <p class="brand-sub">TEV / EP • FA • Sepsi • Epato-Gastro &amp; Chirurgia • Nefrologia — 100% offline</p>
         </div>
       </div>
       <button id="btn-theme" type="button" class="icon-btn" title="Cambia tema chiaro/scuro">Tema</button>
@@ -828,7 +853,7 @@
     <!-- DISCLAIMER -->
     <section class="card roadmap-note">
       <div>
-        <strong>Architettura modulare:</strong> 13 score clinici attivi e pronti all&apos;uso anche offline. Per aggiungerne altri (es. <em>CURB-65, NEWS2, Cockcroft-Gault, MDRD, NIHSS</em>) basta inserirli in <code class="mono">SCORES_REGISTRY</code>.
+        <strong>Architettura modulare:</strong> 18 score clinici attivi e pronti all&apos;uso anche offline. Per aggiungerne altri (es. <em>CURB-65, NEWS2, NIHSS, Glasgow-Blatchford</em>) basta inserirli in <code class="mono">SCORES_REGISTRY</code>.
       </div>
       <span style="font-size: 11px;">Strumento di supporto allo studio: verifica sempre con giudizio clinico e linee guida vigenti.</span>
     </section>
@@ -899,14 +924,15 @@
     }
 
     /* =========================================================================
-       2. REGISTRO MODULARE SCORE CLINICI (Lotto 1 + Lotto 2 = 13 Score)
+       2. REGISTRO MODULARE SCORE CLINICI (Lotto 1 + Lotto 2 + Lotto 3 = 18 Score)
        ========================================================================= */
     const CATEGORIES = [
       { id: 'all', label: 'Tutti' },
       { id: 'ep', label: 'Embolia Polmonare' },
       { id: 'fa', label: 'Fibrillazione Atriale' },
       { id: 'sepsi', label: 'Sepsi & Emergenza' },
-      { id: 'epato', label: 'Epatologia' }
+      { id: 'gastro', label: 'Epato-Gastro & Chir.' },
+      { id: 'nefro', label: 'Nefrologia' }
     ];
 
     const CHA2DS2_VA_RATES = [0.5, 1.5, 2.9, 5.1, 7.3, 11.2, 15.5, 14.7, 19.5];
@@ -1795,8 +1821,8 @@
         id: 'child_pugh',
         short: 'Child-Pugh',
         title: 'Child-Pugh Score (Cirrosi Epatica)',
-        category: 'epato',
-        categoryLabel: 'Epatologia',
+        category: 'gastro',
+        categoryLabel: 'Epato-Gastro & Chir.',
         subtitle: 'Classificazione di gravità A / B / C (5–15 punti).',
         description: 'Valuta la riserva funzionale e la prognosi nella cirrosi epatica cronica utilizzando 3 parametri di laboratorio e 2 criteri clinici.',
         maxLabel: '/ 15',
@@ -1906,8 +1932,8 @@
         id: 'meld',
         short: 'MELD / MELD-Na',
         title: 'MELD & MELD-Na (UNOS/OPTN 2016)',
-        category: 'epato',
-        categoryLabel: 'Epatologia',
+        category: 'gastro',
+        categoryLabel: 'Epato-Gastro & Chir.',
         subtitle: 'Mortalità a 3 mesi nell\'epatopatia cronica avanzata.',
         description: 'Calcola contemporaneamente MELD originale e MELD-Na corretto per iponatriemia (pazienti ≥ 12 anni), applicando automaticamente i limiti ufficiali UNOS/OPTN.',
         maxLabel: '/ 40',
@@ -1995,6 +2021,394 @@
             summaryText: `MELD-Na = ${meldNa}/40 (MELD orig. ${meldOrig}, mortalità 3 mesi stimata ${mort}). Parametri effettivi: ${factors.join(', ')}.`
           };
         }
+      },
+
+      /* -----------------------------------------------------------------------
+         LOTTO 3: BISAP, TG18 Colangite, TG18 Colecistite, Alvarado, eGFR
+         ----------------------------------------------------------------------- */
+      {
+        id: 'bisap',
+        short: 'BISAP',
+        title: 'BISAP — Severità Pancreatite Acuta',
+        category: 'gastro',
+        categoryLabel: 'Epato-Gastro & Chir.',
+        subtitle: '5 criteri rapidi entro 24h dal ricovero (0–5 pt).',
+        description: 'Bedside Index of Severity in Acute Pancreatitis: stima precocemente il rischio di mortalità intraospedaliera e insufficienza d\'organo nella pancreatite acuta (Wu et al., Gut 2008).',
+        maxLabel: '/ 5',
+        quickLinks: [
+          { target: 'tg18_colangite', label: 'TG18 Colangite →' },
+          { target: 'sofa', label: 'SOFA →' }
+        ],
+        fields: [
+          { id: 'bun', type: 'bool', label: 'B — Azotemia (BUN) > 25 mg/dL', sub: 'Equivale ad Urea sierica > 53,5 mg/dL (> 8,9 mmol/L)', pts: 1 },
+          { id: 'ams', type: 'bool', label: 'I — Alterazione dello stato mentale', sub: 'GCS < 15, disorientamento, letargia, sopore o coma', pts: 1 },
+          { id: 'sirs', type: 'bool', label: 'S — SIRS (≥ 2 criteri presenti)', sub: 'T > 38 °C o < 36 °C • FC > 90 bpm • FR > 20/min o PaCO₂ < 32 mmHg • GB > 12.000 o < 4.000/mm³ (>10% bande)', pts: 1 },
+          { id: 'age60', type: 'bool', label: 'A — Età > 60 anni', sub: 'Fattore prognostico anagrafico', pts: 1 },
+          { id: 'pleural', type: 'bool', label: 'P — Versamento pleurico', sub: 'Evidenziato ad Rx torace, ecografia o TC', pts: 1 }
+        ],
+        notes: [
+          'Da calcolare nelle prime 24 ore dall\'ingresso; un punteggio ≥ 3 correla con marcato aumento di insufficienza d\'organo persistente, necrosi pancreatica e mortalità.',
+          'Secondo la classificazione di Atlanta rivista, la pancreatite acuta è definita severa dalla persistenza di insufficienza d\'organo > 48 ore (valutabile con Marshall/SOFA).',
+          'Mortalità intraospedaliera stimata (coorte Wu et al. 2008): 0 (< 0,2%), 1 (~0,5–1%), 2 (~2%), 3 (~5–8%), 4 (~13–19%), 5 (~22–27%).'
+        ],
+        compute(values) {
+          let total = 0;
+          const active = [];
+          this.fields.forEach((f) => {
+            if (values[f.id]) {
+              total += f.pts;
+              active.push(`${f.label.split('—')[0].trim()} (+1)`);
+            }
+          });
+
+          const mortMap = ['< 0,2%', '~0,5–1%', '~2,0%', '~5–8%', '~13–19%', '~22–27%'];
+          const mort = mortMap[Math.min(5, total)];
+          let level = 'ok', badge = '', action = '';
+
+          if (total <= 1) {
+            level = 'ok'; badge = 'Rischio basso (0–1)';
+            action = 'Basso rischio di evoluzione severa: idratazione endovenosa moderata (Ringer Lattato), controllo del dolore, ripresa precoce dell\'alimentazione orale se tollerata e ricerca eziologica (eco vie biliari).';
+          } else if (total === 2) {
+            level = 'warn'; badge = 'Rischio intermedio (2)';
+            action = 'Rischio intermedio: monitoraggio clinico e laboratoristico stretto nelle prime 48 ore (diuresi, ematocrito, BUN, creatinina, saturazione) per cogliere precocemente segni di scompenso d\'organo.';
+          } else if (total === 3) {
+            level = 'orange'; badge = 'Rischio elevato (3)';
+            action = 'Alto rischio di pancreatite acuta severa (BISAP ≥ 3): monitoraggio intensivo/sub-intensivo, valutazione stretta di funzione d\'organo (SOFA/Marshall), bilancio idrico mirato e consulto multidisciplinare.';
+          } else {
+            level = 'crit'; badge = `Rischio molto elevato (${total})`;
+            action = 'Rischio molto elevato di mortalità e insufficienza multiorgano: gestione in terapia intensiva/sub-intensiva, supporto d\'organo precoce e rivalutazione strumentale/specialistica continua.';
+          }
+
+          return {
+            displayTotal: String(total),
+            level,
+            badge,
+            stats: [
+              { label: 'Mortalità stimata', value: mort },
+              { label: 'Soglia severità', value: total >= 3 ? 'Alto rischio (≥ 3)' : 'Sotto soglia (< 3)' }
+            ],
+            action,
+            activeFactors: active.length ? active : ['Nessun criterio BISAP presente'],
+            summaryText: `BISAP = ${total}/5 (mortalità intraospedaliera stimata ${mort}) — ${badge}. Criteri: ${active.length ? active.join(', ') : 'nessuno'}.`
+          };
+        }
+      },
+
+      {
+        id: 'tg18_colangite',
+        short: 'TG18 Colangite',
+        title: 'Tokyo Guidelines 2018 — Gravità Colangite Acuta',
+        category: 'gastro',
+        categoryLabel: 'Epato-Gastro & Chir.',
+        subtitle: 'Classificazione Grado I (Lieve), II (Moderata), III (Severa).',
+        description: 'Stratifica la gravità della colangite acuta già diagnosticata secondo i criteri TG18 per guidare la tempistica del drenaggio biliare (Kiriyama et al., 2018).',
+        maxLabel: 'TG18',
+        quickLinks: [
+          { target: 'tg18_colecistite', label: 'TG18 Colecistite →' },
+          { target: 'bisap', label: '← BISAP' }
+        ],
+        fields: [
+          { id: 'h3', type: 'heading', label: 'Criteri di Grado III — Disfunzione d\'organo', sub: 'Basta almeno 1 criterio per definire la colangite SEVERA (Grado III)' },
+          { id: 'g3_cv', type: 'bool', label: 'Cardiovascolare: ipotensione con vasopressori', sub: 'Richiede dopamina ≥ 5 µg/kg/min o noradrenalina a qualsiasi dose', pts: 0 },
+          { id: 'g3_neuro', type: 'bool', label: 'Neurologica: alterazione dello stato di coscienza', sub: 'Confusione, sopore o coma', pts: 0 },
+          { id: 'g3_resp', type: 'bool', label: 'Respiratoria: PaO₂/FiO₂ < 300', sub: 'Insufficienza respiratoria acuta', pts: 0 },
+          { id: 'g3_renal', type: 'bool', label: 'Renale: oliguria o creatinina > 2,0 mg/dL', sub: 'Danno renale acuto', pts: 0 },
+          { id: 'g3_hep', type: 'bool', label: 'Epatica: PT-INR > 1,5', sub: 'Coagulopatia epatica acuta', pts: 0 },
+          { id: 'g3_hem', type: 'bool', label: 'Ematologica: piastrine < 100.000/mm³', sub: 'Piastrinopenia acuta', pts: 0 },
+          { id: 'h2', type: 'heading', label: 'Criteri di Grado II — Colangite Moderata', sub: 'In assenza di Grado III, servono almeno 2 dei 5 criteri seguenti' },
+          { id: 'g2_wbc', type: 'bool', label: 'Leucociti anormali (> 12.000 o < 4.000/mm³)', sub: 'Leucocitosi o leucopenia', pts: 0 },
+          { id: 'g2_fever', type: 'bool', label: 'Febbre elevata (≥ 39 °C)', sub: 'Picco febbrile importante', pts: 0 },
+          { id: 'g2_age', type: 'bool', label: 'Età ≥ 75 anni', sub: 'Fattore di fragilità anagrafica', pts: 0 },
+          { id: 'g2_bili', type: 'bool', label: 'Iperbilirubinemia (bilirubina totale ≥ 5 mg/dL)', sub: 'Ittero marcato', pts: 0 },
+          { id: 'g2_alb', type: 'bool', label: 'Ipoalbuminemia (< 0,7 × limite inferiore normale)', sub: 'Es. albumina < 2,45 g/dL se limite inferiore 3,5 g/dL', pts: 0 }
+        ],
+        notes: [
+          'Da applicare dopo diagnosi sospetta/certa di colangite acuta (infiammazione sistemica + colestasi + imaging biliare).',
+          'Il drenaggio biliare (tipicamente ERCP; in alternativa PTBD o EUS-BD) è il cardine terapeutico insieme ad antibiotici mirati e idratazione.'
+        ],
+        compute(values) {
+          const g3Ids = ['g3_cv', 'g3_neuro', 'g3_resp', 'g3_renal', 'g3_hep', 'g3_hem'];
+          const g2Ids = ['g2_wbc', 'g2_fever', 'g2_age', 'g2_bili', 'g2_alb'];
+          const g3Active = g3Ids.filter((id) => values[id]);
+          const g2Active = g2Ids.filter((id) => values[id]);
+
+          const activeLabels = [];
+          g3Active.forEach((id) => {
+            const f = this.fields.find((x) => x.id === id);
+            activeLabels.push(`G3 • ${f.label.split(':')[0]}`);
+          });
+          g2Active.forEach((id) => {
+            const f = this.fields.find((x) => x.id === id);
+            activeLabels.push(`G2 • ${f.label.split('(')[0].trim()}`);
+          });
+
+          let grade = 'Grado I', level = 'ok', badge = 'Lieve (Grado I)', timing = 'Se non risponde', action = '';
+          if (g3Active.length >= 1) {
+            grade = 'Grado III'; level = 'crit'; badge = 'Severa (Grado III)'; timing = 'Urgente';
+            action = 'Colangite Acuta SEVERA (Grado III): avviare subito supporto d\'organo (respiratorio/circolatorio), emocolture, terapia antibiotica EV ad ampio spettro e drenaggio biliare URGENTE (ERCP/PTBD).';
+          } else if (g2Active.length >= 2) {
+            grade = 'Grado II'; level = 'orange'; badge = 'Moderata (Grado II)'; timing = 'Precoce (24–48h)';
+            action = 'Colangite Acuta MODERATA (Grado II): terapia medica iniziale (liquidi, emocolture, antibiotici EV) e drenaggio biliare PRECOCE (entro 24–48 ore) per prevenire l\'evoluzione verso la sepsi severa.';
+          } else {
+            grade = 'Grado I'; level = 'ok'; badge = 'Lieve (Grado I)'; timing = 'Valutare entro 24h';
+            action = 'Colangite Acuta LIEVE (Grado I): terapia medica iniziale (liquidi, analgesia, antibiotici EV). Se mancata risposta clinica entro 24 ore, procedere a drenaggio biliare; trattare poi la causa dell\'ostruzione.';
+          }
+
+          return {
+            displayTotal: grade,
+            level,
+            badge,
+            stats: [
+              { label: 'Criteri G3 / G2', value: `${g3Active.length} G3 • ${g2Active.length} G2` },
+              { label: 'Drenaggio biliare', value: timing }
+            ],
+            action,
+            activeFactors: activeLabels.length ? activeLabels : ['Nessun criterio di Grado II o III presente'],
+            summaryText: `TG18 Colangite Acuta: ${grade} — ${badge} (${g3Active.length} criteri G3, ${g2Active.length} criteri G2; drenaggio: ${timing}).`
+          };
+        }
+      },
+
+      {
+        id: 'tg18_colecistite',
+        short: 'TG18 Colecistite',
+        title: 'Tokyo Guidelines 2018 — Gravità Colecistite Acuta',
+        category: 'gastro',
+        categoryLabel: 'Epato-Gastro & Chir.',
+        subtitle: 'Classificazione Grado I (Lieve), II (Moderata), III (Severa).',
+        description: 'Classifica la gravità della colecistite acuta secondo i criteri TG18 per orientare la strategia tra colecistectomia laparoscopica precoce e drenaggio (Yokoe et al., 2018).',
+        maxLabel: 'TG18',
+        quickLinks: [
+          { target: 'tg18_colangite', label: '← TG18 Colangite' },
+          { target: 'alvarado', label: 'Alvarado →' }
+        ],
+        fields: [
+          { id: 'h3', type: 'heading', label: 'Criteri di Grado III — Disfunzione d\'organo', sub: 'Basta almeno 1 criterio per definire la colecistite SEVERA (Grado III)' },
+          { id: 'g3_cv', type: 'bool', label: 'Cardiovascolare: ipotensione con vasopressori', sub: 'Richiede dopamina ≥ 5 µg/kg/min o noradrenalina a qualsiasi dose', pts: 0 },
+          { id: 'g3_neuro', type: 'bool', label: 'Neurologica: riduzione dello stato di coscienza', sub: 'Confusione, letargia o coma', pts: 0 },
+          { id: 'g3_resp', type: 'bool', label: 'Respiratoria: PaO₂/FiO₂ < 300', sub: 'Insufficienza respiratoria acuta', pts: 0 },
+          { id: 'g3_renal', type: 'bool', label: 'Renale: oliguria o creatinina > 2,0 mg/dL', sub: 'Danno renale acuto', pts: 0 },
+          { id: 'g3_hep', type: 'bool', label: 'Epatica: PT-INR > 1,5', sub: 'Coagulopatia epatica acuta', pts: 0 },
+          { id: 'g3_hem', type: 'bool', label: 'Ematologica: piastrine < 100.000/mm³', sub: 'Piastrinopenia acuta', pts: 0 },
+          { id: 'h2', type: 'heading', label: 'Criteri di Grado II — Colecistite Moderata', sub: 'In assenza di Grado III, basta almeno 1 dei 4 criteri seguenti' },
+          { id: 'g2_wbc', type: 'bool', label: 'Leucocitosi marcata (GB > 18.000/mm³)', sub: 'Spiccata risposta infiammatoria sistemica', pts: 0 },
+          { id: 'g2_mass', type: 'bool', label: 'Massa palpabile dolente in ipocondrio destro', sub: 'Segno obiettivo di colecisti tesa/plastrone', pts: 0 },
+          { id: 'g2_dur', type: 'bool', label: 'Durata dei sintomi > 72 ore', sub: 'Esordio prolungato oltre 3 giorni', pts: 0 },
+          { id: 'g2_local', type: 'bool', label: 'Marcata infiammazione locale', sub: 'Colecistite gangrenosa o enfisematosa, ascesso pericolecistico/epatico, peritonite biliare', pts: 0 }
+        ],
+        notes: [
+          'La scelta tra colecistectomia laparoscopica precoce e drenaggio (colecistostomia percutanea) nei Gradi II–III va integrata con il rischio operatorio del paziente (ASA-PS e Charlson Comorbidity Index).'
+        ],
+        compute(values) {
+          const g3Ids = ['g3_cv', 'g3_neuro', 'g3_resp', 'g3_renal', 'g3_hep', 'g3_hem'];
+          const g2Ids = ['g2_wbc', 'g2_mass', 'g2_dur', 'g2_local'];
+          const g3Active = g3Ids.filter((id) => values[id]);
+          const g2Active = g2Ids.filter((id) => values[id]);
+
+          const activeLabels = [];
+          g3Active.forEach((id) => {
+            const f = this.fields.find((x) => x.id === id);
+            activeLabels.push(`G3 • ${f.label.split(':')[0]}`);
+          });
+          g2Active.forEach((id) => {
+            const f = this.fields.find((x) => x.id === id);
+            activeLabels.push(`G2 • ${f.label.split('(')[0].trim()}`);
+          });
+
+          let grade = 'Grado I', level = 'ok', badge = 'Lieve (Grado I)', strategy = 'Lap-C precoce', action = '';
+          if (g3Active.length >= 1) {
+            grade = 'Grado III'; level = 'crit'; badge = 'Severa (Grado III)'; strategy = 'Supporto + Drenaggio*';
+            action = 'Colecistite Acuta SEVERA (Grado III): supporto d\'organo immediato, emocolture e terapia antibiotica EV. Indicato drenaggio urgente della colecisti (colecistostomia) nei pazienti ad alto rischio; Lap-C precoce solo in centri esperti se rapida stabilizzazione e profilo di rischio favorevole.';
+          } else if (g2Active.length >= 1) {
+            grade = 'Grado II'; level = 'orange'; badge = 'Moderata (Grado II)'; strategy = 'Lap-C esperto / Dren.';
+            action = 'Colecistite Acuta MODERATA (Grado II): digiuno, liquidi EV, antibiotici (considerare emocolture). Colecistectomia laparoscopica precoce in centro esperto se il paziente è operabile; in alternativa terapia medica/drenaggio urgente e chirurgia differita.';
+          } else {
+            grade = 'Grado I'; level = 'ok'; badge = 'Lieve (Grado I)'; strategy = 'Lap-C precoce';
+            action = 'Colecistite Acuta LIEVE (Grado I): trattamento medico iniziale (digiuno, liquidi EV, analgesici/antibiotici) e colecistectomia laparoscopica precoce (idealmente entro pochi giorni dall\'esordio) se il paziente è idoneo all\'intervento.';
+          }
+
+          return {
+            displayTotal: grade,
+            level,
+            badge,
+            stats: [
+              { label: 'Criteri G3 / G2', value: `${g3Active.length} G3 • ${g2Active.length} G2` },
+              { label: 'Orientamento', value: strategy }
+            ],
+            action,
+            activeFactors: activeLabels.length ? activeLabels : ['Nessun criterio di Grado II o III presente'],
+            summaryText: `TG18 Colecistite Acuta: ${grade} — ${badge} (${g3Active.length} criteri G3, ${g2Active.length} criteri G2; strategia: ${strategy}).`
+          };
+        }
+      },
+
+      {
+        id: 'alvarado',
+        short: 'Alvarado',
+        title: 'Alvarado Score — Appendicite Acuta (MANTRELS)',
+        category: 'gastro',
+        categoryLabel: 'Epato-Gastro & Chir.',
+        subtitle: 'Stratificazione clinica probabilità di appendicite (0–10 pt).',
+        description: 'Score clinico-laboratoristico basato sull\'acronimo MANTRELS per guidare l\'iter tra osservazione, imaging (eco/TC) e consulenza chirurgica (Alvarado, 1986).',
+        maxLabel: '/ 10',
+        quickLinks: [{ target: 'tg18_colecistite', label: '← TG18 Colecistite' }],
+        fields: [
+          { id: 'mig', type: 'bool', label: 'M — Migrazione del dolore in fossa iliaca destra', sub: 'Dolore inizialmente epigastrico/periombelicale migrato in FID', pts: 1 },
+          { id: 'anor', type: 'bool', label: 'A — Anoressia (o chetonuria)', sub: 'Perdita di appetito', pts: 1 },
+          { id: 'nausea', type: 'bool', label: 'N — Nausea o vomito', sub: 'Sintomatologia gastrointestinale associata', pts: 1 },
+          { id: 'tend', type: 'bool', label: 'T — Dolorabilità in fossa iliaca destra (FID)', sub: 'Dolore elettivo alla palpazione in FID (punto di McBurney)', pts: 2 },
+          { id: 'reb', type: 'bool', label: 'R — Dolore di rimbalzo (Blumberg positivo)', sub: 'Segno di irritazione peritoneale locale', pts: 1 },
+          { id: 'temp', type: 'bool', label: 'E — Temperatura corporea > 37,3 °C', sub: 'Febbricola o febbre', pts: 1 },
+          { id: 'wbc', type: 'bool', label: 'L — Leucocitosi > 10.000/mm³', sub: 'Aumento dei globuli bianchi', pts: 2 },
+          { id: 'shift', type: 'bool', label: 'S — Shift a sinistra / neutrofilia > 75%', sub: 'Prevalenza neutrofila all\'emocromo', pts: 1 }
+        ],
+        notes: [
+          'Lo score è meno specifico nelle donne in età fertile (diagnosi differenziale ginecologica: gravidanza ectopica, cisti ovarica, PID) e meno sensibile negli anziani.',
+          'Nelle fasce intermedie (5–6) l\'ecografia mirata in FID a compressione graduata (e la TC addome se non dirimente) riduce le appendicectomie negative.'
+        ],
+        compute(values) {
+          let total = 0;
+          const active = [];
+          this.fields.forEach((f) => {
+            if (values[f.id]) {
+              total += f.pts;
+              active.push(`${f.label.split('—')[0].trim()} (+${f.pts})`);
+            }
+          });
+
+          let level = 'ok', badge = '', prob = '', action = '';
+          if (total <= 4) {
+            level = 'ok'; badge = 'Bassa probabilità (0–4)'; prob = 'Improbabile';
+            action = 'Appendicite acuta improbabile (0–4): valutare diagnosi alternative; se condizioni cliniche rassicuranti possibile dimissione con chiare istruzioni di rivalutazione in caso di peggioramento.';
+          } else if (total <= 6) {
+            level = 'warn'; badge = 'Intermedia / Compatibile (5–6)'; prob = 'Equivoca';
+            action = 'Quadro compatibile/intermedio (5–6): indicata osservazione attiva ed esame di imaging (ecografia FID a compressione graduata come prima linea; TC addome se non dirimente).';
+          } else if (total <= 8) {
+            level = 'orange'; badge = 'Probabile (7–8)'; prob = 'Probabile';
+            action = 'Appendicite acuta probabile (7–8): richiesta valutazione chirurgica e conferma strumentale (ecografia/TC) secondo protocollo locale e fascia d\'età/sesso.';
+          } else {
+            level = 'crit'; badge = 'Alta probabilità (9–10)'; prob = 'Molto probabile';
+            action = 'Alta probabilità di appendicite acuta (9–10): consulenza chirurgica urgente per trattamento (appendicectomia laparoscopica; imaging rapido se dubbi clinici o donna in età fertile).';
+          }
+
+          return {
+            displayTotal: String(total),
+            level,
+            badge,
+            stats: [
+              { label: 'Probabilità clinica', value: prob },
+              { label: 'Iter suggerito', value: total <= 4 ? 'Osserv./Alt.' : (total <= 6 ? 'Eco / TC' : 'Chirurgia') }
+            ],
+            action,
+            activeFactors: active.length ? active : ['Nessun criterio MANTRELS selezionato'],
+            summaryText: `Alvarado (MANTRELS) = ${total}/10 — ${badge}. Criteri: ${active.length ? active.join(', ') : 'nessuno'}.`
+          };
+        }
+      },
+
+      {
+        id: 'egfr',
+        short: 'eGFR (CKD-EPI)',
+        title: 'eGFR — CKD-EPI 2021 (+ Cockcroft-Gault CrCl)',
+        category: 'nefro',
+        categoryLabel: 'Nefrologia',
+        subtitle: 'Filtrato glomerulare (senza fattore etnia) + CrCl per farmaci.',
+        description: 'Calcola l\'eGFR con l\'equazione CKD-EPI 2021 basata sulla creatinina (Inker et al., NEJM 2021) e, inserendo il peso, stima anche la Clearance della Creatinina (Cockcroft-Gault) usata negli RCP dei farmaci.',
+        maxLabel: 'mL/min/1,73m²',
+        quickLinks: [{ target: 'meld', label: 'MELD-Na →' }],
+        fields: [
+          { id: 'cr', type: 'number', label: 'Creatinina sierica (mg/dL)', sub: 'Per convertire da µmol/L dividere per 88,4', unit: 'mg/dL', min: 0.1, max: 25, step: '0.05', defaultVal: 1.0 },
+          { id: 'age', type: 'number', label: 'Età (anni)', sub: 'Validata in soggetti adulti (≥ 18 anni)', unit: 'anni', min: 18, max: 110, step: '1', defaultVal: 65 },
+          {
+            id: 'sex',
+            type: 'radio',
+            layout: 'row',
+            label: 'Sesso biologico',
+            defaultVal: 0,
+            options: [
+              { value: 0, label: 'Uomo', ptsLabel: 'κ=0,9 • α=−0,302' },
+              { value: 1, label: 'Donna', ptsLabel: 'κ=0,7 • α=−0,241' }
+            ]
+          },
+          { id: 'weight', type: 'number', label: 'Peso corporeo (opzionale, per Cockcroft-Gault)', sub: 'Calcola la CrCl in mL/min usata per DOAC/NAO e molti antibiotici', unit: 'kg', min: 25, max: 250, step: '1', defaultVal: 70 }
+        ],
+        notes: [
+          'Equazione CKD-EPI 2021 (senza fattore etnia): 142 × min(Cr/κ, 1)^α × max(Cr/κ, 1)^−1,200 × 0,9938^Età (× 1,012 se Donna).',
+          'Per il dosaggio dei farmaci (es. Dabigatran, Apixaban, Rivaroxaban, Edoxaban, antibiotici renali) molti RCP fanno riferimento alla CrCl di Cockcroft-Gault (mL/min, non indicizzata per 1,73 m²); in obesità considerare il peso ideale/aggiustato.',
+          'Le equazioni basate sulla creatinina NON sono affidabili in caso di danno renale acuto (AKI) con creatinina non stabile, masse muscolari estreme, gravidanza o cirrosi avanzata (dove sovrastimano il GFR).'
+        ],
+        compute(values) {
+          const cr = parseNumInput(values.cr);
+          const age = parseNumInput(values.age);
+          const isFemale = Number(values.sex) === 1;
+          const weight = parseNumInput(values.weight);
+
+          if (!Number.isFinite(cr) || cr <= 0 || !Number.isFinite(age) || age < 18) {
+            return {
+              displayTotal: '—',
+              level: 'info',
+              badge: 'Dati incompleti',
+              stats: [
+                { label: 'Stadio KDIGO', value: '—' },
+                { label: 'Cockcroft-Gault', value: '—' }
+              ],
+              action: 'Inserisci creatinina sierica (> 0 mg/dL) ed età adulta (≥ 18 anni) per calcolare l\'eGFR.',
+              activeFactors: ['In attesa dei parametri'],
+              summaryText: 'eGFR CKD-EPI 2021: dati incompleti.'
+            };
+          }
+
+          const kappa = isFemale ? 0.7 : 0.9;
+          const alpha = isFemale ? -0.241 : -0.302;
+          const sexMult = isFemale ? 1.012 : 1.0;
+          const ratio = cr / kappa;
+          const egfrRaw = 142 * Math.pow(Math.min(ratio, 1), alpha) * Math.pow(Math.max(ratio, 1), -1.200) * Math.pow(0.9938, age) * sexMult;
+          const egfr = Math.round(egfrRaw);
+
+          const hasWeight = Number.isFinite(weight) && weight > 0;
+          const crcl = hasWeight ? Math.round(((140 - age) * weight) / (72 * cr) * (isFemale ? 0.85 : 1.0)) : null;
+
+          let stage = 'G1', level = 'ok', badge = 'G1 • Normale/elevato', action = '';
+          if (egfr >= 90) {
+            stage = 'G1 (≥ 90)'; level = 'ok'; badge = 'KDIGO G1 • Normale';
+            action = 'Filtrato normale o elevato (≥ 90 mL/min/1,73m²). In assenza di marcatori di danno renale (albuminuria/UACR, anomalie sedimentarie o strutturali) non configura MRC.';
+          } else if (egfr >= 60) {
+            stage = 'G2 (60–89)'; level = 'ok'; badge = 'KDIGO G2 • Lieve calo';
+            action = 'Lieve riduzione (60–89 mL/min/1,73m²): configura MRC solo se associata a danno renale persistente ≥ 3 mesi (es. UACR ≥ 30 mg/g).';
+          } else if (egfr >= 45) {
+            stage = 'G3a (45–59)'; level = 'warn'; badge = 'KDIGO G3a • Lieve-mod.';
+            action = 'Riduzione lieve-moderata (45–59): verificare persistenza ≥ 3 mesi, dosare UACR, proteggere la funzione renale (PA, SGLT2i/RAASi se indicati) e verificare gli aggiustamenti posologici dei farmaci.';
+          } else if (egfr >= 30) {
+            stage = 'G3b (30–44)'; level = 'orange'; badge = 'KDIGO G3b • Mod.-severa';
+            action = 'Riduzione moderata-severa (30–44): adeguare rigorosamente i farmaci a escrezione renale (antibiotici, ipoglicemizzanti, DOAC secondo CrCl), evitare FANS/nefrotossici e valutare follow-up nefrologico.';
+          } else if (egfr >= 15) {
+            stage = 'G4 (15–29)'; level = 'crit'; badge = 'KDIGO G4 • Severa';
+            action = 'Riduzione severa (15–29): invio nefrologico specialistico, attenzione a iperkaliemia/acidosi/anemia e controindicazioni farmacologiche maggiori (es. Dabigatran controindicato se CrCl < 30 mL/min, metformina, FANS).';
+          } else {
+            stage = 'G5 (< 15)'; level = 'crit'; badge = 'KDIGO G5 • Terminale';
+            action = 'Insufficienza renale severa/terminale (< 15): gestione nefrologica urgente/specialistica (valutazione terapia sostitutiva), controindicazione o cautela estrema per gran parte dei farmaci (inclusi i DOAC).';
+          }
+
+          const factors = [
+            `Cr: ${cr.toFixed(2).replace('.', ',')} mg/dL`,
+            `Età: ${Math.round(age)} anni`,
+            `Sesso: ${isFemale ? 'Donna' : 'Uomo'}`
+          ];
+          if (hasWeight) factors.push(`Peso: ${weight} kg → CrCl ${crcl} mL/min`);
+
+          return {
+            displayTotal: String(egfr),
+            level,
+            badge,
+            stats: [
+              { label: 'Stadio KDIGO', value: stage },
+              { label: 'CrCl Cockcroft-G.', value: crcl !== null ? `${crcl} mL/min` : 'Inserisci peso' }
+            ],
+            action,
+            activeFactors: factors,
+            summaryText: `eGFR (CKD-EPI 2021) = ${egfr} mL/min/1,73m² (${stage})${crcl !== null ? ` | CrCl Cockcroft-Gault = ${crcl} mL/min` : ''} [Cr ${cr.toFixed(2).replace('.', ',')} mg/dL, ${Math.round(age)} aa, ${isFemale ? 'F' : 'M'}].`
+          };
+        }
       }
     ];
 
@@ -2011,6 +2425,7 @@
     SCORES_REGISTRY.forEach((score) => {
       state.values[score.id] = {};
       score.fields.forEach((f) => {
+        if (f.type === 'heading') return;
         if (f.type === 'number' || f.type === 'radio') state.values[score.id][f.id] = f.defaultVal;
         else state.values[score.id][f.id] = false;
       });
@@ -2104,6 +2519,15 @@
       const vals = state.values[score.id];
 
       const fieldsHtml = score.fields.map((f) => {
+        if (f.type === 'heading') {
+          return `
+            <div class="criterion-group-title">
+              ${escapeHtml(f.label)}
+              ${f.sub ? `<span>${escapeHtml(f.sub)}</span>` : ''}
+            </div>
+          `;
+        }
+
         if (f.type === 'number') {
           return `
             <div class="criterion-number">
@@ -2124,10 +2548,11 @@
         if (f.type === 'radio') {
           const isStack = f.layout === 'stack';
           const isDisabled = f.disabledWhen && Boolean(vals[f.disabledWhen]);
+          const gridCls = isStack ? 'radio-stack' : (f.options.length === 2 ? 'radio-grid-2' : 'radio-grid');
           return `
             <div class="criterion-radio ${isDisabled ? 'disabled' : ''}" data-radio-wrap="${f.id}">
               <div class="crit-label">${escapeHtml(f.label)}</div>
-              <div class="${isStack ? 'radio-stack' : 'radio-grid'}">
+              <div class="${gridCls}">
                 ${f.options.map((opt) => {
                   const selected = Number(vals[f.id]) === opt.value;
                   if (isStack) {
@@ -2259,6 +2684,7 @@
       // Reset
       container.querySelector('#btn-reset-score').addEventListener('click', () => {
         score.fields.forEach((f) => {
+          if (f.type === 'heading') return;
           vals[f.id] = (f.type === 'number' || f.type === 'radio') ? f.defaultVal : false;
         });
         renderActiveCalculator();
