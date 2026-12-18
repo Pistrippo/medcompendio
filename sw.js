@@ -1,7 +1,7 @@
 /**
- * Service Worker MedPlus — Cache offline completa (v12).
+ * Service Worker MedPlus — Cache offline completa (v13).
  */
-const CACHE_NAME = 'medplus-shell-v12';
+const CACHE_NAME = 'medplus-shell-v13';
 const APP_SHELL = [
   './',
   './index.html',
