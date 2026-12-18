@@ -96,10 +96,27 @@ function groupSubsections(subs = []) {
   return groups;
 }
 
+/**
+ * Esclude la sezione automatica "Introduzione" dal Compendio
+ * (sia nei chip filtro in alto sia nell'elenco delle macroaree).
+ */
+function isHiddenIntroSection(docKey, section) {
+  if (docKey !== 'compendio') return false;
+  const title = (section && section.title ? section.title : '').trim().toLowerCase();
+  return title === 'introduzione';
+}
+
 export function renderReader(container, docKey, doc, ctx) {
   const st = viewState[docKey];
-  const areas = doc.sections || [];
-  const filtered = filterDocumentSections(doc, st);
+  const rawAreas = (doc && doc.sections) || [];
+  const areas = rawAreas.filter((section) => !isHiddenIntroSection(docKey, section));
+
+  if (st.areaId !== 'all' && !areas.some((a) => a.id === st.areaId)) {
+    st.areaId = 'all';
+  }
+
+  const effectiveDoc = docKey === 'compendio' ? { ...doc, sections: areas } : doc;
+  const filtered = filterDocumentSections(effectiveDoc, st);
 
   const areaChips = [
     `<button class="chip ${st.areaId === 'all' ? 'active' : ''}" data-area="all">Tutte le aree</button>`,
