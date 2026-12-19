@@ -1,9 +1,9 @@
 /**
  * Modulo di lettura ordinata e ricerca per Compendio e Farmaci.
  * Menù a tendina a 3 livelli:
- * 1) Macroaree (Titolo 1)
- * 2) Argomenti / Patologie / Classi (Titolo 2)
- * 3) Capitoli interni (Titolo 3), con eventuali sottocapitoli (Titolo 4) raggruppati al loro interno
+ * 1) Macroaree (Titolo 1) — ordinate A–Z nel Compendio
+ * 2) Argomenti / Patologie / Classi (Titolo 2) — ordinate A–Z nel Compendio
+ * 3) Capitoli interni (Titolo 3), con eventuali sottocapitoli (Titolo 4) nell'ordine originale
  */
 import { filterDocumentSections } from '../core/search.js';
 
@@ -106,10 +106,36 @@ function isHiddenIntroSection(docKey, section) {
   return title === 'introduzione';
 }
 
+/**
+ * Confronto alfabetico italiano (case-insensitive, gestisce accenti e numeri).
+ */
+function compareItalianAlpha(a, b) {
+  const titleA = (a && a.title ? a.title : '').trim();
+  const titleB = (b && b.title ? b.title : '').trim();
+  return titleA.localeCompare(titleB, 'it', { sensitivity: 'base', numeric: true });
+}
+
+/**
+ * Riordina alfabeticamente macroaree (Titolo 1) e patologie (Titolo 2) del Compendio,
+ * lasciando invariato l'ordine dei capitoli interni (Titolo 3 e 4) e di Farmaci.
+ */
+function sortCompendioHierarchy(docKey, sections) {
+  if (docKey !== 'compendio') return sections;
+  return sections
+    .map((area) => ({
+      ...area,
+      children: Array.isArray(area.children)
+        ? [...area.children].sort(compareItalianAlpha)
+        : []
+    }))
+    .sort(compareItalianAlpha);
+}
+
 export function renderReader(container, docKey, doc, ctx) {
   const st = viewState[docKey];
   const rawAreas = (doc && doc.sections) || [];
-  const areas = rawAreas.filter((section) => !isHiddenIntroSection(docKey, section));
+  const visibleAreas = rawAreas.filter((section) => !isHiddenIntroSection(docKey, section));
+  const areas = sortCompendioHierarchy(docKey, visibleAreas);
 
   if (st.areaId !== 'all' && !areas.some((a) => a.id === st.areaId)) {
     st.areaId = 'all';
